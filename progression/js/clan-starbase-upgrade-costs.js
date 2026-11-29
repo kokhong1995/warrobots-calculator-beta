@@ -1,5 +1,5 @@
-import { toInt, thousandSeperator, getStrAmount } from '/warrobots-calculator-beta/js/data-helper.js?v=1.17.13-beta';
-import { handleTotalSummaryElement } from '/warrobots-calculator-beta/js/input-helper.js?v=1.17.13-beta';
+import { toInt, thousandSeperator, getStrAmount } from '/warrobots-calculator-beta/js/data-helper.js?v=1.17.14-beta';
+import { handleTotalSummaryElement } from '/warrobots-calculator-beta/js/input-helper.js?v=1.17.14-beta';
 
 function getFormData() {
     const formData = { initialLevel: 0, targetLevel: 0, citadelLevel: 0, totalThorium: 0, inputs: {} };
@@ -71,8 +71,8 @@ function syncData() {
     }
 
     if (formData.targetLevel > formData.initialLevel) {
-        spanStarbaseLevel.innerHTML = formData.initialLevel + ' → ' + formData.targetLevel;
-        spanStarbaseLevel.title = 'Starbase Level ' + formData.initialLevel + ' → ' + formData.targetLevel;
+        spanStarbaseLevel.innerHTML = formData.initialLevel + ' to ' + formData.targetLevel;
+        spanStarbaseLevel.title = 'Starbase Level ' + formData.initialLevel + ' to ' + formData.targetLevel;
     }
     else {
         spanStarbaseLevel.textContent = formData.initialLevel;
