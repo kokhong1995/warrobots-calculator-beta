@@ -59,6 +59,11 @@
   color: #FFFFFF !important;
 }
 
+.badge-clan {
+  background-color: #be185d;
+  color: #ffffff;
+}
+
 .btn-outline-t1 {
   --bs-btn-color: var(--t1-outline-color);
   --bs-btn-border-color: var(--t1-outline-color);
