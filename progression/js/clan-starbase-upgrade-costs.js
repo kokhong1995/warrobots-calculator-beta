@@ -1,5 +1,5 @@
-import { toInt, thousandSeperator, getStrAmount } from '/warrobots-calculator-beta/js/data-helper.js?v=1.17.15-beta';
-import { handleTotalSummaryElement } from '/warrobots-calculator-beta/js/input-helper.js?v=1.17.15-beta';
+import { toInt, thousandSeperator, getStrAmount } from '/warrobots-calculator-beta/js/data-helper.js?v=1.17.16-beta';
+import { handleTotalSummaryElement } from '/warrobots-calculator-beta/js/input-helper.js?v=1.17.16-beta';
 
 function getFormData() {
     const formData = { initialLevel: 0, targetLevel: 0, citadelLevel: 0, totalThorium: 0, inputs: {} };
@@ -205,7 +205,7 @@ function initContainers() {
     }
 }
 
-function resetAll() {
+function resetModifiers() {
     let input, i;
 
     for (i = 0; i < SECTION_TYPES.length; i++) {
@@ -221,6 +221,21 @@ function resetAll() {
             input.value = 0;
             input.dataset.level = 0;
         }
+        input.dataset.totalThorium = 0;
+    }
+
+    initContainers();
+    handlePopover();
+    setListeners();
+    syncData();
+}
+
+function resetStarbaseUpgrades() {
+    let input, i;
+
+    for (i = 0; i < SECTION_TYPES.length; i++) {
+        input = document.getElementById('input' + SECTION_TYPES[i]);
+        input.dataset.level = input.value;
         input.dataset.totalThorium = 0;
     }
 
@@ -255,10 +270,10 @@ function upgradeSection(name, level) {
 
 function handleMainClick(e) {
     if (e.target.matches('#buttonResetModifiers')) {
-        resetAll();
+        resetModifiers();
     }
     else if (e.target.matches('#buttonResetStarbaseUpgrades')) {
-        resetAll();
+        resetStarbaseUpgrades();
     }
     else if (e.target.matches('#buttonPresetStarbaseUpgrades')) {
         presetStarbaseUpgrades();
