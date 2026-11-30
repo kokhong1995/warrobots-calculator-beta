@@ -39,3 +39,7 @@ input[type="number"] {
 input {
     border: 1px solid #b0b0b0 !important;
 }
+
+.dropdown-item {
+    cursor: pointer;
+}

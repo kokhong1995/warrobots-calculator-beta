@@ -7,11 +7,11 @@
     <title>War Robots Calculator: Ultimate Robot Weapon Upgrade Cost Calculator</title>
     <link rel="icon" type="image/png" sizes="32x32" href="/warrobots-calculator-beta/favicon-32x32.png">
     <link rel="apple-touch-icon" sizes="180x180" href="/warrobots-calculator-beta/apple-touch-icon.png">
-    <link rel="stylesheet" href="/warrobots-calculator-beta/bootstrap-5.3.8-dist/css/bootstrap.min.css?v=1.18.3-beta">
-    <link rel="stylesheet" href="/warrobots-calculator-beta/css/index.css?v=1.18.3-beta">
-    <link rel="stylesheet" href="./css/ultimate-robot-weapon-upgrade-costs.css?v=1.18.3-beta">
-    <script src="/warrobots-calculator-beta/data/ds-ultimate-robot-weapon-upgrades.js?v=1.18.3-beta"></script>
-    <script type="module" src="./js/ultimate-robot-weapon-upgrade-costs.js?v=1.18.3-beta"></script>
+    <link rel="stylesheet" href="/warrobots-calculator-beta/bootstrap-5.3.8-dist/css/bootstrap.min.css?v=1.18.4-beta">
+    <link rel="stylesheet" href="/warrobots-calculator-beta/css/index.css?v=1.18.4-beta">
+    <link rel="stylesheet" href="./css/ultimate-robot-weapon-upgrade-costs.css?v=1.18.4-beta">
+    <script src="/warrobots-calculator-beta/data/ds-ultimate-robot-weapon-upgrades.js?v=1.18.4-beta"></script>
+    <script type="module" src="./js/ultimate-robot-weapon-upgrade-costs.js?v=1.18.4-beta"></script>
 </head>
 
 <body>
@@ -162,8 +162,28 @@
                                             </svg>
                                         </button>
                                     </div>
-                                    <input type="number" class="form-control sync-data"
-                                        id="inputUpgradeDiscountPercentage" min="0" value="0">
+                                    <div class="input-group">
+                                        <input type="number" class="form-control sync-data"
+                                            id="inputUpgradeDiscountPercentage" min="0" value="0">
+                                        <button type="button"
+                                            class="btn btn-outline-secondary dropdown-toggle dropdown-toggle-split"
+                                            data-bs-toggle="dropdown" aria-expanded="false">
+                                            <span class="visually-hidden">Discounts</span>
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-end">
+                                            <li><span class="dropdown-item" data-value="0">0%</span></li>
+                                            <li><span class="dropdown-item" data-value="5">5%</span></li>
+                                            <li><span class="dropdown-item" data-value="10">10%</span></li>
+                                            <li><span class="dropdown-item" data-value="15">15%</span></li>
+                                            <li><span class="dropdown-item" data-value="20">20%</span></li>
+                                            <li><span class="dropdown-item" data-value="25">25%</span></li>
+                                            <li><span class="dropdown-item" data-value="30">30%</span></li>
+                                            <li><span class="dropdown-item" data-value="35">35%</span></li>
+                                            <li><span class="dropdown-item" data-value="40">40%</span></li>
+                                            <li><span class="dropdown-item" data-value="45">45%</span></li>
+                                            <li><span class="dropdown-item" data-value="50">50%</span></li>
+                                        </ul>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -269,12 +289,12 @@
             </div>
             <div class="d-flex align-items-center gap-2">
                 <span
-                    class="badge text-primary-emphasis bg-primary-subtle border border-primary-subtle rounded-pill">v1.18.3-beta</span>
-                <small class="text-muted">Updated Nov 29, 2026</small>
+                    class="badge text-primary-emphasis bg-primary-subtle border border-primary-subtle rounded-pill">v1.18.4-beta</span>
+                <small class="text-muted">Updated Nov 30, 2026</small>
             </div>
         </div>
     </footer>
-    <script src="/warrobots-calculator-beta/bootstrap-5.3.8-dist/js/bootstrap.bundle.min.js?v=1.18.3-beta"></script>
+    <script src="/warrobots-calculator-beta/bootstrap-5.3.8-dist/js/bootstrap.bundle.min.js?v=1.18.4-beta"></script>
 </body>
 
 </html>
