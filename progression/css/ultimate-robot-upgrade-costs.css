@@ -32,12 +32,16 @@ input[type="number"] {
     -moz-appearance: textfield;
 }
 
-.input-group input[type="number"] {
+input.quantities[type="number"] {
     text-align: center;
 }
 
 input {
     border: 1px solid #b0b0b0 !important;
+}
+
+.dropdown-menu {
+    z-index: 10001;
 }
 
 .dropdown-item {
