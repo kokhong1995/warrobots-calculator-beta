@@ -1,6 +1,6 @@
-import { toInt, thousandSeperator, getStrLevel, getStrAmount, getStrDuration } from '/warrobots-calculator-beta/js/data-helper.js?v=1.18.7-beta';
-import { resetInputs, updateNumberInput, handleTotalSummaryElement } from '/warrobots-calculator-beta/js/input-helper.js?v=1.18.7-beta';
-import { applyUpgradeDiscountPercentage } from '/warrobots-calculator-beta/js/modifier-helper.js?v=1.18.7-beta';
+import { toInt, thousandSeperator, getStrLevel, getStrAmount, getStrDuration } from '/warrobots-calculator-beta/js/data-helper.js?v=1.18.8-beta';
+import { resetInputs, updateNumberInput, handleTotalSummaryElement } from '/warrobots-calculator-beta/js/input-helper.js?v=1.18.8-beta';
+import { applyUpgradeDiscountPercentage } from '/warrobots-calculator-beta/js/modifier-helper.js?v=1.18.8-beta';
 
 function updateInputValue(eventType, inputId) {
     updateNumberInput(eventType, inputId, syncData);
@@ -17,9 +17,9 @@ function syncData() {
 
     upgradeDiscountPercentage = Math.abs(toInt(inputUpgradeDiscountPercentage.value));
 
-    for (i = 0; i < DS_ROBOT_WEAPON_UPGRADE_COSTS.length; i++) {
-        for (j = 0; j < DS_ROBOT_WEAPON_UPGRADE_COSTS[i].length; j++) {
-            if (DS_ROBOT_WEAPON_UPGRADE_COSTS[i][j].upgradeCost == false) {
+    for (i = 0; i < DS_MAIN.length; i++) {
+        for (j = 0; j < DS_MAIN[i].length; j++) {
+            if (DS_MAIN[i][j].upgradeCost === false) {
                 continue;
             }
 
@@ -28,49 +28,49 @@ function syncData() {
             totalQuantity += quantity;
 
             // Upgrade Cost.
-            if (DS_ROBOT_WEAPON_UPGRADE_COSTS[i][j]['upgradeCost']['currency'] == 'Silver') {
+            if (DS_MAIN[i][j].upgradeCost.currency === 'Silver') {
                 spanSilverAmount = document.getElementById(`spanSilverAmount${TYPES[i]}_${j}`);
-                silverAmount = applyUpgradeDiscountPercentage(upgradeDiscountPercentage, DS_ROBOT_WEAPON_UPGRADE_COSTS[i][j]['upgradeCost']['value']) * quantity;
+                silverAmount = applyUpgradeDiscountPercentage(upgradeDiscountPercentage, DS_MAIN[i][j].upgradeCost.value) * quantity;
                 spanSilverAmount.textContent = getStrAmount(silverAmount);
                 spanSilverAmount.parentElement.title = thousandSeperator(silverAmount, ' ') + ' Silver';
                 totalSilverAmount += silverAmount;
                 if (upgradeDiscountPercentage > 0) {
-                    totalSilverAmountSaved += (DS_ROBOT_WEAPON_UPGRADE_COSTS[i][j]['upgradeCost']['value'] * quantity) - silverAmount;
+                    totalSilverAmountSaved += (DS_MAIN[i][j].upgradeCost.value * quantity) - silverAmount;
                 }
             }
-            else if (DS_ROBOT_WEAPON_UPGRADE_COSTS[i][j]['upgradeCost']['currency'] == 'Gold') {
+            else if (DS_MAIN[i][j].upgradeCost.currency === 'Gold') {
                 spanGoldAmount = document.getElementById(`spanGoldAmount${TYPES[i]}_${j}`);
                 // Gold amount for enhancing to MK2 is discountable.
-                goldAmount = applyUpgradeDiscountPercentage(upgradeDiscountPercentage, DS_ROBOT_WEAPON_UPGRADE_COSTS[i][j]['upgradeCost']['value']) * quantity;
-                spanGoldAmount.textContent = getStrAmount(goldAmount);
-                spanGoldAmount.parentElement.title = thousandSeperator(goldAmount, ' ') + ' Gold';
+                goldAmount = applyUpgradeDiscountPercentage(upgradeDiscountPercentage, DS_MAIN[i][j].upgradeCost.value) * quantity;
+                spanGoldAmount.textContent = 'Gold (Promotion): ' + getStrAmount(goldAmount);
+                spanGoldAmount.title = thousandSeperator(goldAmount, ' ') + ' Gold';
                 totalGoldAmount += goldAmount;
                 if (upgradeDiscountPercentage > 0) {
-                    totalGoldAmountSaved += (DS_ROBOT_WEAPON_UPGRADE_COSTS[i][j]['upgradeCost']['value'] * quantity) - goldAmount;
+                    totalGoldAmountSaved += (DS_MAIN[i][j].upgradeCost.value * quantity) - goldAmount;
                 }
             }
-            else if (DS_ROBOT_WEAPON_UPGRADE_COSTS[i][j]['upgradeCost']['currency'] == 'UpgradeToken') {
+            else if (DS_MAIN[i][j].upgradeCost.currency === 'UpgradeToken') {
                 spanUpgradeTokens = document.getElementById(`spanUpgradeTokens${TYPES[i]}_${j}`);
-                upgradeTokens = DS_ROBOT_WEAPON_UPGRADE_COSTS[i][j]['upgradeCost']['value'] * quantity;
+                upgradeTokens = DS_MAIN[i][j].upgradeCost.value * quantity;
                 spanUpgradeTokens.textContent = getStrAmount(upgradeTokens);
                 spanUpgradeTokens.parentElement.title = thousandSeperator(upgradeTokens, ' ') + ' Upgrade Tokens';
                 totalUpgradeTokens += upgradeTokens;
             }
             // Upgrade Duration.
-            if (DS_ROBOT_WEAPON_UPGRADE_COSTS[i][j].upgradeDurationSeconds != false) {
+            if (DS_MAIN[i][j].upgradeDurationSeconds > 0) {
                 spanUpgradeDuration = document.getElementById(`spanUpgradeDuration${TYPES[i]}_${j}`);
-                upgradeDuration = DS_ROBOT_WEAPON_UPGRADE_COSTS[i][j].upgradeDurationSeconds * quantity;
+                upgradeDuration = DS_MAIN[i][j].upgradeDurationSeconds * quantity;
                 spanUpgradeDuration.textContent = getStrDuration(upgradeDuration);
                 totalUpgradeDuration += upgradeDuration;
             }
             // Instant Upgrade.
-            if (Array.isArray(DS_ROBOT_WEAPON_UPGRADE_COSTS[i][j]['instantUpgradeCost'])) {
-                for (k = 0; k < DS_ROBOT_WEAPON_UPGRADE_COSTS[i][j]['instantUpgradeCost'].length; k++) {
-                    if (DS_ROBOT_WEAPON_UPGRADE_COSTS[i][j]['instantUpgradeCost'][k]['currency'] == 'Gold') {
+            if (Array.isArray(DS_MAIN[i][j].instantUpgradeCost)) {
+                for (k = 0; k < DS_MAIN[i][j].instantUpgradeCost.length; k++) {
+                    if (DS_MAIN[i][j].instantUpgradeCost[k].currency === 'Gold') {
                         spanGoldAmount = document.getElementById(`spanGoldAmount${TYPES[i]}_${j}`);
-                        goldAmount = DS_ROBOT_WEAPON_UPGRADE_COSTS[i][j]['instantUpgradeCost'][k]['value'] * quantity;
-                        spanGoldAmount.textContent = getStrAmount(goldAmount);
-                        spanGoldAmount.parentElement.title = thousandSeperator(goldAmount, ' ') + ' Gold';
+                        goldAmount = DS_MAIN[i][j].instantUpgradeCost[k].value * quantity;
+                        spanGoldAmount.textContent = 'Gold (Instant Upgrade): ' + getStrAmount(goldAmount);
+                        spanGoldAmount.title = thousandSeperator(goldAmount, ' ') + ' Gold';
                         totalGoldAmount += goldAmount;
                     }
                 }
@@ -80,15 +80,15 @@ function syncData() {
 
     handleTotalSummaryElement('totalQuantity', totalQuantity, 1);
     handleTotalSummaryElement('totalSilverAmount', totalSilverAmount, 1, ' Silver', {
-        totalValueSaved: totalSilverAmountSaved, 
+        totalValueSaved: totalSilverAmountSaved,
         discountPercentage: upgradeDiscountPercentage
     });
     handleTotalSummaryElement('totalGoldAmount', totalGoldAmount, 1, ' Gold', {
-        totalValueSaved: totalGoldAmountSaved, 
+        totalValueSaved: totalGoldAmountSaved,
         discountPercentage: upgradeDiscountPercentage
     });
-    handleTotalSummaryElement('totalUpgradeDuration', totalUpgradeDuration, 2);
     handleTotalSummaryElement('totalUpgradeTokens', totalUpgradeTokens, 1, ' Upgrade Tokens');
+    handleTotalSummaryElement('totalUpgradeDuration', totalUpgradeDuration, 2);
 }
 
 function resetModifiers() {
@@ -104,32 +104,30 @@ function presetUpgrades(index, type) {
     let quantity = 0;
     let i;
 
-    for (i = 0; i < DS_ROBOT_WEAPON_UPGRADE_COSTS[index].length; i++) {
-        if (DS_ROBOT_WEAPON_UPGRADE_COSTS[index][i].upgradeCost == false) {
+    for (i = 0; i < DS_MAIN[index].length; i++) {
+        if (DS_MAIN[index][i].upgradeCost === false) {
             continue;
         }
 
         // MK1 to MK2.
-        if (type == 0) {
+        if (type === 0) {
             // Skip MK2 : Level 0 above.
-            if (DS_ROBOT_WEAPON_UPGRADE_COSTS[index][i].mark == 2 &&
-                DS_ROBOT_WEAPON_UPGRADE_COSTS[index][i].level > 0) {
+            if (DS_MAIN[index][i].mark === 2 && DS_MAIN[index][i].level > 0) {
                 continue;
             }
             // Skip all MK3.
-            else if (DS_ROBOT_WEAPON_UPGRADE_COSTS[index][i].mark == 3) {
+            else if (DS_MAIN[index][i].mark === 3) {
                 continue;
             }
         }
         // MK2 to MK3.
         else {
             // Skip all MK1.
-            if (DS_ROBOT_WEAPON_UPGRADE_COSTS[index][i].mark == 1) {
+            if (DS_MAIN[index][i].mark === 1) {
                 continue;
             }
             // Skip MK2: Level 0 only.
-            else if (DS_ROBOT_WEAPON_UPGRADE_COSTS[index][i].mark == 2 &&
-                DS_ROBOT_WEAPON_UPGRADE_COSTS[index][i].level == 0) {
+            else if (DS_MAIN[index][i].mark === 2 && DS_MAIN[index][i].level === 0) {
                 continue;
             }
         }
@@ -145,22 +143,35 @@ function presetUpgrades(index, type) {
 function init() {
     const containers = [];
     const containerInnerHTMLs = [];
-    let i, j;
+    let hasSilver, hasGoldPromotion, hasUpgradeToken, hasGoldInstantUpgrade, hasUpgradeDuration;
+    let i, j, k;
 
     for (i = 0; i < TYPES.length; i++) {
         containers.push(document.getElementById(`container${TYPES[i]}Upgrades`));
         containerInnerHTMLs.push('');
     }
 
-    for (i = 0; i < DS_ROBOT_WEAPON_UPGRADE_COSTS.length; i++) {
-        for (j = 0; j < DS_ROBOT_WEAPON_UPGRADE_COSTS[i].length; j++) {
-            if (DS_ROBOT_WEAPON_UPGRADE_COSTS[i][j].upgradeCost == false) {
+    for (i = 0; i < DS_MAIN.length; i++) {
+        for (j = 0; j < DS_MAIN[i].length; j++) {
+            if (DS_MAIN[i][j].upgradeCost === false) {
                 continue;
             }
 
+            hasSilver = DS_MAIN[i][j].upgradeCost.currency === 'Silver' ? true : false;
+            hasGoldPromotion = DS_MAIN[i][j].upgradeCost.currency === 'Gold' ? true : false;
+            hasUpgradeToken = DS_MAIN[i][j].upgradeCost.currency === 'UpgradeToken' ? true : false;
+            hasGoldInstantUpgrade = false;
+            for (k = 0; k < DS_MAIN[i][j].instantUpgradeCost.length; k++) {
+                if (DS_MAIN[i][j].instantUpgradeCost[k].currency === 'Gold') {
+                    hasGoldInstantUpgrade = true;
+                    break;
+                }
+            }
+            hasUpgradeDuration = DS_MAIN[i][j].upgradeDurationSeconds > 0 ? true : false;
+
             containerInnerHTMLs[i] += '<div class="col-md-6">' +
                 '<div class="item">' + '<div class="row align-items-center">' +
-                `<div class="col"><div class="item-title">${getStrLevel(DS_ROBOT_WEAPON_UPGRADE_COSTS[i][j].mark, DS_ROBOT_WEAPON_UPGRADE_COSTS[i][j].level)}</div>` +
+                `<div class="col"><div class="item-title">${getStrLevel(DS_MAIN[i][j].mark, DS_MAIN[i][j].level)}</div>` +
                 '</div>' +
                 '<div class="col">' +
                 '<div class="input-group">' +
@@ -171,10 +182,11 @@ function init() {
                 '</div>' +
                 '<div class="col-12">' +
                 '<div class="d-flex flex-wrap gap-1 mt-2">' +
-                `<span class="badge bg-light text-dark border" title="0 Silver">Silver: <span id="spanSilverAmount${TYPES[i]}_${j}" class="silver-amount">0</span></span>` +
-                `<span class="badge bg-light text-dark border" title="0 Gold">Gold: <span id="spanGoldAmount${TYPES[i]}_${j}" class="gold-amount">0</span></span>` +
-                `<span class="badge bg-light text-dark border">Upgrade Duration: <span id="spanUpgradeDuration${TYPES[i]}_${j}" class="upgrade-duration">0</span></span>` +
-                `<span class="badge bg-light text-dark border" title="0 Upgrade Tokens">Upgrade Tokens: <span id="spanUpgradeTokens${TYPES[i]}_${j}" class="upgrade-tokens">0</span></span>` +
+                (hasSilver ? `<span class="badge bg-light text-dark border" title="0 Silver">Silver: <span id="spanSilverAmount${TYPES[i]}_${j}" class="silver-amount">0</span></span>` : '') +
+                (hasGoldPromotion ? `<span id="spanGoldAmount${TYPES[i]}_${j}" class="badge bg-light text-dark border gold-amount" title="0 Gold">Gold (Promotion): 0</span>` : '') +
+                (hasUpgradeToken ? `<span class="badge bg-light text-dark border" title="0 Upgrade Tokens">Upgrade Tokens: <span id="spanUpgradeTokens${TYPES[i]}_${j}" class="upgrade-tokens">0</span></span>` : '') +
+                (hasUpgradeDuration ? `<span class="badge bg-light text-dark border">Upgrade Duration: <span id="spanUpgradeDuration${TYPES[i]}_${j}" class="upgrade-duration">0</span></span>` : '') +
+                (hasGoldInstantUpgrade ? `<span id="spanGoldAmount${TYPES[i]}_${j}" class="badge bg-light text-dark border gold-amount" title="0 Gold">Gold (Instant Upgrade): 0</span>` : '') +
                 '</div>' +
                 '</div>' +
                 '</div>' +
@@ -192,49 +204,49 @@ function init() {
         if (e.target.matches('#buttonResetModifiers')) {
             resetModifiers();
         }
-        if (e.target.matches('.dropdown-item')) {
+        else if (e.target.matches('.dropdown-item')) {
             resetInputs(['#inputUpgradeDiscountPercentage'], toInt(e.target.dataset.value), syncData);
         }
-        if (e.target.matches('#buttonResetT4WeaponUpgrades')) {
+        else if (e.target.matches('#buttonResetT4WeaponUpgrades')) {
             resetUpgrades(0);
         }
-        if (e.target.matches('#buttonResetT3WeaponUpgrades')) {
+        else if (e.target.matches('#buttonResetT3WeaponUpgrades')) {
             resetUpgrades(1);
         }
-        if (e.target.matches('#buttonResetT2WeaponUpgrades')) {
+        else if (e.target.matches('#buttonResetT2WeaponUpgrades')) {
             resetUpgrades(2);
         }
-        if (e.target.matches('#buttonResetT1WeaponUpgrades')) {
+        else if (e.target.matches('#buttonResetT1WeaponUpgrades')) {
             resetUpgrades(3);
         }
-        if (e.target.matches('#buttonPresetT4WeaponUpgrades_0')) {
+        else if (e.target.matches('#buttonPresetT4WeaponUpgrades_0')) {
             presetUpgrades(0, 0);
         }
-        if (e.target.matches('#buttonPresetT4WeaponUpgrades_1')) {
+        else if (e.target.matches('#buttonPresetT4WeaponUpgrades_1')) {
             presetUpgrades(0, 1);
         }
-        if (e.target.matches('#buttonPresetT3WeaponUpgrades_0')) {
+        else if (e.target.matches('#buttonPresetT3WeaponUpgrades_0')) {
             presetUpgrades(1, 0);
         }
-        if (e.target.matches('#buttonPresetT3WeaponUpgrades_1')) {
+        else if (e.target.matches('#buttonPresetT3WeaponUpgrades_1')) {
             presetUpgrades(1, 1);
         }
-        if (e.target.matches('#buttonPresetT2WeaponUpgrades_0')) {
+        else if (e.target.matches('#buttonPresetT2WeaponUpgrades_0')) {
             presetUpgrades(2, 0);
         }
-        if (e.target.matches('#buttonPresetT2WeaponUpgrades_1')) {
+        else if (e.target.matches('#buttonPresetT2WeaponUpgrades_1')) {
             presetUpgrades(2, 1);
         }
-        if (e.target.matches('#buttonPresetT1WeaponUpgrades_0')) {
+        else if (e.target.matches('#buttonPresetT1WeaponUpgrades_0')) {
             presetUpgrades(3, 0);
         }
-        if (e.target.matches('#buttonPresetT1WeaponUpgrades_1')) {
+        else if (e.target.matches('#buttonPresetT1WeaponUpgrades_1')) {
             presetUpgrades(3, 1);
         }
-        if (e.target.matches('.btn-decrement')) {
+        else if (e.target.matches('.btn-decrement')) {
             updateInputValue('-', e.target.dataset.wcTarget);
         }
-        if (e.target.matches('.btn-increment')) {
+        else if (e.target.matches('.btn-increment')) {
             updateInputValue('+', e.target.dataset.wcTarget);
         }
     });
@@ -256,7 +268,7 @@ function init() {
 }
 
 const TYPES = ['T4Weapon', 'T3Weapon', 'T2Weapon', 'T1Weapon'];
-const DS_ROBOT_WEAPON_UPGRADE_COSTS = [
+const DS_MAIN = [
     DS_T4_ROBOT_WEAPON_UPGRADES, DS_T3_ROBOT_WEAPON_UPGRADES,
     DS_T2_ROBOT_WEAPON_UPGRADES, DS_T1_ROBOT_WEAPON_UPGRADES
 ];
