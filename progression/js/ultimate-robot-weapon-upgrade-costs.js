@@ -1,10 +1,6 @@
-import { toInt, thousandSeperator, getStrLevel, getStrAmount, getStrDuration } from '/warrobots-calculator-beta/js/data-helper.js?v=1.18.9-beta';
-import { resetInputs, updateNumberInput, handleTotalSummaryElement } from '/warrobots-calculator-beta/js/input-helper.js?v=1.18.9-beta';
-import { applyUpgradeDiscountPercentage } from '/warrobots-calculator-beta/js/modifier-helper.js?v=1.18.9-beta';
-
-function updateInputValue(eventType, inputId) {
-    updateNumberInput(eventType, inputId, syncData);
-}
+import { toInt, thousandSeperator, getStrLevel, getStrAmount } from '/warrobots-calculator-beta/js/data-helper.js?v=1.18.10-beta';
+import { resetInputs, updateNumberInput, handleTotalSummaryElement } from '/warrobots-calculator-beta/js/input-helper.js?v=1.18.10-beta';
+import { applyUpgradeDiscountPercentage } from '/warrobots-calculator-beta/js/modifier-helper.js?v=1.18.10-beta';
 
 function syncData() {
     const inputUpgradeDiscountPercentage = document.getElementById('inputUpgradeDiscountPercentage');
@@ -17,9 +13,9 @@ function syncData() {
 
     upgradeDiscountPercentage = Math.abs(toInt(inputUpgradeDiscountPercentage.value));
 
-    for (i = 0; i < DS_ULTIMATE_ROBOT_WEAPON_UPGRADE_COSTS.length; i++) {
-        for (j = 0; j < DS_ULTIMATE_ROBOT_WEAPON_UPGRADE_COSTS[i].length; j++) {
-            if (DS_ULTIMATE_ROBOT_WEAPON_UPGRADE_COSTS[i][j].upgradeCost == false) {
+    for (i = 0; i < DS_MAIN.length; i++) {
+        for (j = 0; j < DS_MAIN[i].length; j++) {
+            if (DS_MAIN[i][j].upgradeCost === false) {
                 continue;
             }
 
@@ -28,19 +24,19 @@ function syncData() {
             totalQuantity += quantity;
 
             // Upgrade Cost.
-            if (DS_ULTIMATE_ROBOT_WEAPON_UPGRADE_COSTS[i][j]['upgradeCost']['currency'] == 'Silver') {
+            if (DS_MAIN[i][j].upgradeCost.currency === 'Silver') {
                 spanSilverAmount = document.getElementById(`spanSilverAmount${TYPES[i]}_${j}`);
-                silverAmount = applyUpgradeDiscountPercentage(upgradeDiscountPercentage, DS_ULTIMATE_ROBOT_WEAPON_UPGRADE_COSTS[i][j]['upgradeCost']['value']) * quantity;
+                silverAmount = applyUpgradeDiscountPercentage(upgradeDiscountPercentage, DS_MAIN[i][j].upgradeCost.value) * quantity;
                 spanSilverAmount.textContent = getStrAmount(silverAmount);
                 spanSilverAmount.parentElement.title = thousandSeperator(silverAmount, ' ') + ' Silver';
                 totalSilverAmount += silverAmount;
                 if (upgradeDiscountPercentage > 0) {
-                    totalSilverAmountSaved += (DS_ULTIMATE_ROBOT_WEAPON_UPGRADE_COSTS[i][j]['upgradeCost']['value'] * quantity) - silverAmount;
+                    totalSilverAmountSaved += (DS_MAIN[i][j].upgradeCost.value * quantity) - silverAmount;
                 }
             }
-            else if (DS_ULTIMATE_ROBOT_WEAPON_UPGRADE_COSTS[i][j]['upgradeCost']['currency'] == 'UpgradeToken') {
+            else if (DS_MAIN[i][j].upgradeCost.currency === 'UpgradeToken') {
                 spanUpgradeTokens = document.getElementById(`spanUpgradeTokens${TYPES[i]}_${j}`);
-                upgradeTokens = DS_ULTIMATE_ROBOT_WEAPON_UPGRADE_COSTS[i][j]['upgradeCost']['value'] * quantity;
+                upgradeTokens = DS_MAIN[i][j].upgradeCost.value * quantity;
                 spanUpgradeTokens.textContent = getStrAmount(upgradeTokens);
                 spanUpgradeTokens.parentElement.title = thousandSeperator(upgradeTokens, ' ') + ' Upgrade Tokens';
                 totalUpgradeTokens += upgradeTokens;
@@ -50,10 +46,14 @@ function syncData() {
 
     handleTotalSummaryElement('totalQuantity', totalQuantity, 1);
     handleTotalSummaryElement('totalSilverAmount', totalSilverAmount, 1, ' Silver', {
-        totalValueSaved: totalSilverAmountSaved, 
+        totalValueSaved: totalSilverAmountSaved,
         discountPercentage: upgradeDiscountPercentage
     });
     handleTotalSummaryElement('totalUpgradeTokens', totalUpgradeTokens, 1, ' Upgrade Tokens');
+}
+
+function updateInputValue(eventType, inputId) {
+    updateNumberInput(eventType, inputId, syncData);
 }
 
 function resetModifiers() {
@@ -69,32 +69,32 @@ function presetUpgrades(index, type) {
     let quantity = 0;
     let i;
 
-    for (i = 0; i < DS_ULTIMATE_ROBOT_WEAPON_UPGRADE_COSTS[index].length; i++) {
-        if (DS_ULTIMATE_ROBOT_WEAPON_UPGRADE_COSTS[index][i].upgradeCost == false) {
+    for (i = 0; i < DS_MAIN[index].length; i++) {
+        if (DS_MAIN[index][i].upgradeCost === false) {
             continue;
         }
 
         // MK1 to MK2.
-        if (type == 0) {
+        if (type === 0) {
             // Skip MK2 : Level 0 above.
-            if (DS_ULTIMATE_ROBOT_WEAPON_UPGRADE_COSTS[index][i].mark == 2 &&
-                DS_ULTIMATE_ROBOT_WEAPON_UPGRADE_COSTS[index][i].level > 0) {
+            if (DS_MAIN[index][i].mark === 2 &&
+                DS_MAIN[index][i].level > 0) {
                 continue;
             }
             // Skip all MK3.
-            else if (DS_ULTIMATE_ROBOT_WEAPON_UPGRADE_COSTS[index][i].mark == 3) {
+            else if (DS_MAIN[index][i].mark === 3) {
                 continue;
             }
         }
         // MK2 to MK3.
         else {
             // Skip all MK1.
-            if (DS_ULTIMATE_ROBOT_WEAPON_UPGRADE_COSTS[index][i].mark == 1) {
+            if (DS_MAIN[index][i].mark === 1) {
                 continue;
             }
             // Skip MK2: Level 0 only.
-            else if (DS_ULTIMATE_ROBOT_WEAPON_UPGRADE_COSTS[index][i].mark == 2 &&
-                DS_ULTIMATE_ROBOT_WEAPON_UPGRADE_COSTS[index][i].level == 0) {
+            else if (DS_MAIN[index][i].mark === 2 &&
+                DS_MAIN[index][i].level === 0) {
                 continue;
             }
         }
@@ -107,9 +107,10 @@ function presetUpgrades(index, type) {
     syncData();
 }
 
-function init() {
+function initContainers() {
     const containers = [];
     const containerInnerHTMLs = [];
+    let hasSilver, hasUpgradeToken;
     let i, j;
 
     for (i = 0; i < TYPES.length; i++) {
@@ -117,15 +118,18 @@ function init() {
         containerInnerHTMLs.push('');
     }
 
-    for (i = 0; i < DS_ULTIMATE_ROBOT_WEAPON_UPGRADE_COSTS.length; i++) {
-        for (j = 0; j < DS_ULTIMATE_ROBOT_WEAPON_UPGRADE_COSTS[i].length; j++) {
-            if (DS_ULTIMATE_ROBOT_WEAPON_UPGRADE_COSTS[i][j].upgradeCost == false) {
+    for (i = 0; i < DS_MAIN.length; i++) {
+        for (j = 0; j < DS_MAIN[i].length; j++) {
+            if (DS_MAIN[i][j].upgradeCost === false) {
                 continue;
             }
 
+            hasSilver = DS_MAIN[i][j].upgradeCost.currency === 'Silver' ? true : false;
+            hasUpgradeToken = DS_MAIN[i][j].upgradeCost.currency === 'UpgradeToken' ? true : false;
+
             containerInnerHTMLs[i] += '<div class="col-md-6">' +
                 '<div class="item">' + '<div class="row align-items-center">' +
-                `<div class="col"><div class="item-title">${getStrLevel(DS_ULTIMATE_ROBOT_WEAPON_UPGRADE_COSTS[i][j].mark, DS_ULTIMATE_ROBOT_WEAPON_UPGRADE_COSTS[i][j].level)}</div>` +
+                `<div class="col"><div class="item-title">${getStrLevel(DS_MAIN[i][j].mark, DS_MAIN[i][j].level)}</div>` +
                 '</div>' +
                 '<div class="col">' +
                 '<div class="input-group">' +
@@ -136,8 +140,8 @@ function init() {
                 '</div>' +
                 '<div class="col-12">' +
                 '<div class="d-flex flex-wrap gap-1 mt-2">' +
-                `<span class="badge bg-light text-dark border" title="0 Silver">Silver: <span id="spanSilverAmount${TYPES[i]}_${j}" class="silver-amount">0</span></span>` +
-                `<span class="badge bg-light text-dark border" title="0 Upgrade Tokens">Upgrade Tokens: <span id="spanUpgradeTokens${TYPES[i]}_${j}" class="upgrade-tokens">0</span></span>` +
+                (hasSilver ? `<span class="badge bg-light text-dark border" title="0 Silver">Silver: <span id="spanSilverAmount${TYPES[i]}_${j}" class="silver-amount">0</span></span>` : '') +
+                (hasUpgradeToken ? `<span class="badge bg-light text-dark border" title="0 Upgrade Tokens">Upgrade Tokens: <span id="spanUpgradeTokens${TYPES[i]}_${j}" class="upgrade-tokens">0</span></span>` : '') +
                 '</div>' +
                 '</div>' +
                 '</div>' +
@@ -149,49 +153,63 @@ function init() {
     for (i = 0; i < containers.length; i++) {
         containers[i].innerHTML = containerInnerHTMLs[i];
     }
+}
 
-    // Set click event listener.
-    document.getElementById('mainContainer').addEventListener('click', (e) => {
-        if (e.target.matches('#buttonResetModifiers')) {
-            resetModifiers();
-        }
-        if (e.target.matches('.dropdown-item')) {
-            resetInputs(['#inputUpgradeDiscountPercentage'], toInt(e.target.dataset.value), syncData);
-        }
-        if (e.target.matches('#buttonResetUltimateWeaponUpgrades')) {
-            resetUpgrades(0);
-        }
-        if (e.target.matches('#buttonPresetUltimateWeaponUpgrades_0')) {
-            presetUpgrades(0, 0);
-        }
-        if (e.target.matches('#buttonPresetUltimateWeaponUpgrades_1')) {
-            presetUpgrades(0, 1);
-        }
-        if (e.target.matches('.btn-decrement')) {
-            updateInputValue('-', e.target.dataset.wcTarget);
-        }
-        if (e.target.matches('.btn-increment')) {
-            updateInputValue('+', e.target.dataset.wcTarget);
-        }
-    });
-    // Set input event listener.
-    document.getElementById('mainContainer').addEventListener('input', (e) => {
-        if (e.target.matches('.sync-data')) {
-            // Minimum value is 0.
-            if (e.target.value < 0) {
-                e.target.value = 0;
-            }
-            syncData();
-        }
-    });
+function handleMainClick(e) {
+    if (e.target.matches('#buttonResetModifiers')) {
+        resetModifiers();
+    }
+    else if (e.target.matches('.dropdown-item')) {
+        resetInputs(['#inputUpgradeDiscountPercentage'], toInt(e.target.dataset.value), syncData);
+    }
+    else if (e.target.matches('#buttonResetUltimateWeaponUpgrades')) {
+        resetUpgrades(0);
+    }
+    else if (e.target.matches('#buttonPresetUltimateWeaponUpgrades_0')) {
+        presetUpgrades(0, 0);
+    }
+    else if (e.target.matches('#buttonPresetUltimateWeaponUpgrades_1')) {
+        presetUpgrades(0, 1);
+    }
+    else if (e.target.matches('.btn-decrement')) {
+        updateInputValue('-', e.target.dataset.wcTarget);
+    }
+    else if (e.target.matches('.btn-increment')) {
+        updateInputValue('+', e.target.dataset.wcTarget);
+    }
+}
 
+function handleMainInput(e) {
+    if (e.target.matches('.sync-data')) {
+        // Minimum value is 0.
+        if (e.target.value < 0) {
+            e.target.value = 0;
+        }
+        syncData();
+    }
+}
+
+function setListeners() {
+    const mainContainer = document.getElementById('mainContainer');
+    mainContainer.removeEventListener('click', handleMainClick);
+    mainContainer.removeEventListener('input', handleMainInput);
+    mainContainer.addEventListener('click', handleMainClick);
+    mainContainer.addEventListener('input', handleMainInput);
+}
+
+function handlePopover() {
     const popoverTriggerList = document.querySelectorAll('[data-bs-toggle="popover"]');
     const popoverList = [...popoverTriggerList].map(popoverTriggerEl => new bootstrap.Popover(popoverTriggerEl));
+}
 
+function init() {
+    initContainers();
+    setListeners();
+    handlePopover();
     syncData();
 }
 
 const TYPES = ['UltimateWeapon'];
-const DS_ULTIMATE_ROBOT_WEAPON_UPGRADE_COSTS = [DS_ULTIMATE_ROBOT_WEAPON_UPGRADES];
+const DS_MAIN = [DS_ULTIMATE_ROBOT_WEAPON_UPGRADES];
 
 init();

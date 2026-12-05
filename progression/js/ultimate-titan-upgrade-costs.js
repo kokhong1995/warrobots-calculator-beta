@@ -1,10 +1,6 @@
-import { toInt, thousandSeperator, getStrAmount } from '/warrobots-calculator-beta/js/data-helper.js?v=1.18.9-beta';
-import { resetInputs, updateNumberInput, handleTotalSummaryElement } from '/warrobots-calculator-beta/js/input-helper.js?v=1.18.9-beta';
-import { applyUpgradeDiscountPercentage } from '/warrobots-calculator-beta/js/modifier-helper.js?v=1.18.9-beta';
-
-function updateInputValue(eventType, inputId) {
-    updateNumberInput(eventType, inputId, syncData);
-}
+import { toInt, thousandSeperator, getStrAmount } from '/warrobots-calculator-beta/js/data-helper.js?v=1.18.10-beta';
+import { resetInputs, updateNumberInput, handleTotalSummaryElement } from '/warrobots-calculator-beta/js/input-helper.js?v=1.18.10-beta';
+import { applyUpgradeDiscountPercentage } from '/warrobots-calculator-beta/js/modifier-helper.js?v=1.18.10-beta';
 
 function syncData() {
     const inputUpgradeDiscountPercentage = document.getElementById('inputUpgradeDiscountPercentage');
@@ -16,9 +12,9 @@ function syncData() {
 
     upgradeDiscountPercentage = Math.abs(toInt(inputUpgradeDiscountPercentage.value));
 
-    for (i = 0; i < DS_ULTIMATE_TITAN_UPGRADE_COSTS.length; i++) {
-        for (j = 0; j < DS_ULTIMATE_TITAN_UPGRADE_COSTS[i].length; j++) {
-            if (DS_ULTIMATE_TITAN_UPGRADE_COSTS[i][j].upgradeCost == false) {
+    for (i = 0; i < DS_MAIN.length; i++) {
+        for (j = 0; j < DS_MAIN[i].length; j++) {
+            if (DS_MAIN[i][j].upgradeCost === false) {
                 continue;
             }
 
@@ -27,18 +23,18 @@ function syncData() {
             totalQuantity += quantity;
 
             // Upgrade Cost.
-            if (DS_ULTIMATE_TITAN_UPGRADE_COSTS[i][j]['upgradeCost']['currency'] == 'Platinum') {
-                platinumAmount = applyUpgradeDiscountPercentage(upgradeDiscountPercentage, DS_ULTIMATE_TITAN_UPGRADE_COSTS[i][j]['upgradeCost']['value']) * quantity;
+            if (DS_MAIN[i][j].upgradeCost.currency === 'Platinum') {
+                platinumAmount = applyUpgradeDiscountPercentage(upgradeDiscountPercentage, DS_MAIN[i][j].upgradeCost.value) * quantity;
                 spanPlatinumAmount = document.getElementById(`spanPlatinumAmount${TYPES[i]}_${j}`);
                 spanPlatinumAmount.textContent = getStrAmount(platinumAmount);
                 spanPlatinumAmount.parentElement.title = thousandSeperator(platinumAmount, ' ') + ' Platinum';
                 totalPlatinumAmount += platinumAmount;
                 if (upgradeDiscountPercentage > 0) {
-                    totalPlatinumAmountSaved += (DS_ULTIMATE_TITAN_UPGRADE_COSTS[i][j]['upgradeCost']['value'] * quantity) - platinumAmount;
+                    totalPlatinumAmountSaved += (DS_MAIN[i][j].upgradeCost.value * quantity) - platinumAmount;
                 }
             }
-            else if (DS_ULTIMATE_TITAN_UPGRADE_COSTS[i][j]['upgradeCost']['currency'] == 'UpgradeToken') {
-                upgradeTokens = DS_ULTIMATE_TITAN_UPGRADE_COSTS[i][j]['upgradeCost']['value'] * quantity;
+            else if (DS_MAIN[i][j].upgradeCost.currency === 'UpgradeToken') {
+                upgradeTokens = DS_MAIN[i][j].upgradeCost.value * quantity;
                 spanUpgradeTokens = document.getElementById(`spanUpgradeTokens${TYPES[i]}_${j}`);
                 spanUpgradeTokens.textContent = getStrAmount(upgradeTokens);
                 spanUpgradeTokens.parentElement.title = thousandSeperator(upgradeTokens, ' ') + ' Upgrade Tokens';
@@ -55,6 +51,58 @@ function syncData() {
     handleTotalSummaryElement('totalUpgradeTokens', totalUpgradeTokens, 1, ' Upgrade Tokens');
 }
 
+function updateInputValue(eventType, inputId) {
+    updateNumberInput(eventType, inputId, syncData);
+}
+
+function initContainers() {
+    const containers = [];
+    const containerInnerHTMLs = [];
+    let hasPlatinum, hasUpgradeToken;
+    let i, j;
+
+    for (i = 0; i < TYPES.length; i++) {
+        containers.push(document.getElementById(`container${TYPES[i]}Upgrades`));
+        containerInnerHTMLs.push('');
+    }
+
+    for (i = 0; i < DS_MAIN.length; i++) {
+        for (j = 0; j < DS_MAIN[i].length; j++) {
+            if (DS_MAIN[i][j].upgradeCost === false) {
+                continue;
+            }
+
+            hasPlatinum = DS_MAIN[i][j].upgradeCost.currency === 'Platinum' ? true : false;
+            hasUpgradeToken = DS_MAIN[i][j].upgradeCost.currency === 'UpgradeToken' ? true : false;
+
+            containerInnerHTMLs[i] += '<div class="col-md-6">' +
+                '<div class="item">' + '<div class="row align-items-center">' +
+                `<div class="col"><div class="item-title">Level ${DS_MAIN[i][j].level}</div>` +
+                '</div>' +
+                '<div class="col">' +
+                '<div class="input-group">' +
+                `<button type="button" class="btn btn-danger btn-decrement" data-wc-target="inputQuantity${TYPES[i]}_${j}">-</button>` +
+                `<input id="inputQuantity${TYPES[i]}_${j}" type="number" class="form-control quantities sync-data" min="0" value="0">` +
+                `<button type="button" class="btn btn-success btn-increment" data-wc-target="inputQuantity${TYPES[i]}_${j}">+</button>` +
+                '</div>' +
+                '</div>' +
+                '<div class="col-12">' +
+                '<div class="d-flex flex-wrap gap-1 mt-2">' +
+                (hasPlatinum ? `<span class="badge bg-light text-dark border" title="0 Platinum">Platinum: <span id="spanPlatinumAmount${TYPES[i]}_${j}" class="platinum-amount">0</span></span>` : '') +
+                (hasUpgradeToken ? `<span class="badge bg-light text-dark border" title="0 Upgrade Tokens">Upgrade Tokens: <span id="spanUpgradeTokens${TYPES[i]}_${j}" class="upgrade-tokens">0</span></span>` : '') +
+                '</div>' +
+                '</div>' +
+                '</div>' +
+                '</div>' +
+                '</div>';
+        }
+    }
+
+    for (i = 0; i < containers.length; i++) {
+        containers[i].innerHTML = containerInnerHTMLs[i];
+    }
+}
+
 function resetModifiers() {
     resetInputs(['#inputUpgradeDiscountPercentage'], 0, syncData);
 }
@@ -68,8 +116,8 @@ function presetUpgrades(index) {
     let quantity = 0;
     let i;
 
-    for (i = 0; i < DS_ULTIMATE_TITAN_UPGRADE_COSTS[index].length; i++) {
-        if (DS_ULTIMATE_TITAN_UPGRADE_COSTS[index][i].upgradeCost == false) {
+    for (i = 0; i < DS_MAIN[index].length; i++) {
+        if (DS_MAIN[index][i].upgradeCost === false) {
             continue;
         }
 
@@ -81,91 +129,61 @@ function presetUpgrades(index) {
     syncData();
 }
 
-function init() {
-    const containers = [];
-    const containerInnerHTMLs = [];
-    let i, j;
-
-    for (i = 0; i < TYPES.length; i++) {
-        containers.push(document.getElementById(`container${TYPES[i]}Upgrades`));
-        containerInnerHTMLs.push('');
+function handleMainClick(e) {
+    if (e.target.matches('#buttonResetModifiers')) {
+        resetModifiers();
     }
-
-    for (i = 0; i < DS_ULTIMATE_TITAN_UPGRADE_COSTS.length; i++) {
-        for (j = 0; j < DS_ULTIMATE_TITAN_UPGRADE_COSTS[i].length; j++) {
-            if (DS_ULTIMATE_TITAN_UPGRADE_COSTS[i][j].upgradeCost == false) {
-                continue;
-            }
-
-            containerInnerHTMLs[i] += '<div class="col-md-6">' +
-                '<div class="item">' + '<div class="row align-items-center">' +
-                `<div class="col"><div class="item-title">Level ${DS_ULTIMATE_TITAN_UPGRADE_COSTS[i][j].level}</div>` +
-                '</div>' +
-                '<div class="col">' +
-                '<div class="input-group">' +
-                `<button type="button" class="btn btn-danger btn-decrement" data-wc-target="inputQuantity${TYPES[i]}_${j}">-</button>` +
-                `<input id="inputQuantity${TYPES[i]}_${j}" type="number" class="form-control quantities sync-data" min="0" value="0">` +
-                `<button type="button" class="btn btn-success btn-increment" data-wc-target="inputQuantity${TYPES[i]}_${j}">+</button>` +
-                '</div>' +
-                '</div>' +
-                '<div class="col-12">' +
-                '<div class="d-flex flex-wrap gap-1 mt-2">' +
-                `<span class="badge bg-light text-dark border" title="0 Platinum">Platinum: <span id="spanPlatinumAmount${TYPES[i]}_${j}" class="platinum-amount">0</span></span>` +
-                `<span class="badge bg-light text-dark border" title="0 Upgrade Tokens">Upgrade Tokens: <span id="spanUpgradeTokens${TYPES[i]}_${j}" class="upgrade-tokens">0</span></span>` +
-                '</div>' +
-                '</div>' +
-                '</div>' +
-                '</div>' +
-                '</div>';
-        }
+    else if (e.target.matches('.dropdown-item')) {
+        resetInputs(['#inputUpgradeDiscountPercentage'], toInt(e.target.dataset.value), syncData);
     }
-
-    for (i = 0; i < containers.length; i++) {
-        containers[i].innerHTML = containerInnerHTMLs[i];
+    else if (e.target.matches('#buttonResetSubsystemUpgrades')) {
+        resetUpgrades(0);
     }
+    else if (e.target.matches('#buttonPresetSubsystemUpgrades_0') ||
+        e.target.matches('#buttonPresetSubsystemUpgrades_1') ||
+        e.target.matches('#buttonPresetSubsystemUpgrades_2') ||
+        e.target.matches('#buttonPresetSubsystemUpgrades_3')) {
+        presetUpgrades(0);
+    }
+    else if (e.target.matches('.btn-decrement')) {
+        updateInputValue('-', e.target.dataset.wcTarget);
+    }
+    else if (e.target.matches('.btn-increment')) {
+        updateInputValue('+', e.target.dataset.wcTarget);
+    }
+}
 
-    // Set click event listener.
-    document.getElementById('mainContainer').addEventListener('click', (e) => {
-        if (e.target.matches('#buttonResetModifiers')) {
-            resetModifiers();
+function handleMainInput(e) {
+    if (e.target.matches('.sync-data')) {
+        // Minimum value is 0.
+        if (e.target.value < 0) {
+            e.target.value = 0;
         }
-        if (e.target.matches('.dropdown-item')) {
-            resetInputs(['#inputUpgradeDiscountPercentage'], toInt(e.target.dataset.value), syncData);
-        }
-        if (e.target.matches('#buttonResetSubsystemUpgrades')) {
-            resetUpgrades(0);
-        }
-        if (e.target.matches('#buttonPresetSubsystemUpgrades_0') ||
-            e.target.matches('#buttonPresetSubsystemUpgrades_1') ||
-            e.target.matches('#buttonPresetSubsystemUpgrades_2') ||
-            e.target.matches('#buttonPresetSubsystemUpgrades_3')) {
-            presetUpgrades(0);
-        }
-        if (e.target.matches('.btn-decrement')) {
-            updateInputValue('-', e.target.dataset.wcTarget);
-        }
-        if (e.target.matches('.btn-increment')) {
-            updateInputValue('+', e.target.dataset.wcTarget);
-        }
-    });
-    // Set input event listener.
-    document.getElementById('mainContainer').addEventListener('input', (e) => {
-        if (e.target.matches('.sync-data')) {
-            // Minimum value is 0.
-            if (e.target.value < 0) {
-                e.target.value = 0;
-            }
-            syncData();
-        }
-    });
+        syncData();
+    }
+}
 
+function setListeners() {
+    const mainContainer = document.getElementById('mainContainer');
+    mainContainer.removeEventListener('click', handleMainClick);
+    mainContainer.removeEventListener('input', handleMainInput);
+    mainContainer.addEventListener('click', handleMainClick);
+    mainContainer.addEventListener('input', handleMainInput);
+}
+
+function handlePopover() {
     const popoverTriggerList = document.querySelectorAll('[data-bs-toggle="popover"]');
     const popoverList = [...popoverTriggerList].map(popoverTriggerEl => new bootstrap.Popover(popoverTriggerEl));
+}
 
+function init() {
+    initContainers();
+    setListeners();
+    handlePopover();
     syncData();
 }
 
 const TYPES = ['Subsystem'];
-const DS_ULTIMATE_TITAN_UPGRADE_COSTS = [DS_ULTIMATE_TITAN_SUBSYSTEM_UPGRADES];
+const DS_MAIN = [DS_ULTIMATE_TITAN_SUBSYSTEM_UPGRADES];
 
 init();

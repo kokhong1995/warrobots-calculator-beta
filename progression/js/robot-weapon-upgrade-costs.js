@@ -1,10 +1,6 @@
-import { toInt, thousandSeperator, getStrLevel, getStrAmount, getStrDuration } from '/warrobots-calculator-beta/js/data-helper.js?v=1.18.9-beta';
-import { resetInputs, updateNumberInput, handleTotalSummaryElement } from '/warrobots-calculator-beta/js/input-helper.js?v=1.18.9-beta';
-import { applyUpgradeDiscountPercentage } from '/warrobots-calculator-beta/js/modifier-helper.js?v=1.18.9-beta';
-
-function updateInputValue(eventType, inputId) {
-    updateNumberInput(eventType, inputId, syncData);
-}
+import { toInt, thousandSeperator, getStrLevel, getStrAmount, getStrDuration } from '/warrobots-calculator-beta/js/data-helper.js?v=1.18.10-beta';
+import { resetInputs, updateNumberInput, handleTotalSummaryElement } from '/warrobots-calculator-beta/js/input-helper.js?v=1.18.10-beta';
+import { applyUpgradeDiscountPercentage } from '/warrobots-calculator-beta/js/modifier-helper.js?v=1.18.10-beta';
 
 function syncData() {
     const inputUpgradeDiscountPercentage = document.getElementById('inputUpgradeDiscountPercentage');
@@ -91,56 +87,11 @@ function syncData() {
     handleTotalSummaryElement('totalUpgradeDuration', totalUpgradeDuration, 2);
 }
 
-function resetModifiers() {
-    resetInputs(['#inputUpgradeDiscountPercentage'], 0, syncData);
+function updateInputValue(eventType, inputId) {
+    updateNumberInput(eventType, inputId, syncData);
 }
 
-function resetUpgrades(index) {
-    resetInputs([`#container${TYPES[index]}Upgrades .quantities`], 0, syncData);
-}
-
-function presetUpgrades(index, type) {
-    let inputQuantity;
-    let quantity = 0;
-    let i;
-
-    for (i = 0; i < DS_MAIN[index].length; i++) {
-        if (DS_MAIN[index][i].upgradeCost === false) {
-            continue;
-        }
-
-        // MK1 to MK2.
-        if (type === 0) {
-            // Skip MK2 : Level 0 above.
-            if (DS_MAIN[index][i].mark === 2 && DS_MAIN[index][i].level > 0) {
-                continue;
-            }
-            // Skip all MK3.
-            else if (DS_MAIN[index][i].mark === 3) {
-                continue;
-            }
-        }
-        // MK2 to MK3.
-        else {
-            // Skip all MK1.
-            if (DS_MAIN[index][i].mark === 1) {
-                continue;
-            }
-            // Skip MK2: Level 0 only.
-            else if (DS_MAIN[index][i].mark === 2 && DS_MAIN[index][i].level === 0) {
-                continue;
-            }
-        }
-
-        inputQuantity = document.getElementById(`inputQuantity${TYPES[index]}_${i}`);
-        quantity = toInt(inputQuantity.value);
-        inputQuantity.value = ++quantity;
-    }
-
-    syncData();
-}
-
-function init() {
+function initContainers() {
     const containers = [];
     const containerInnerHTMLs = [];
     let hasSilver, hasGoldPromotion, hasUpgradeToken, hasGoldInstantUpgrade, hasUpgradeDuration;
@@ -198,72 +149,135 @@ function init() {
     for (i = 0; i < containers.length; i++) {
         containers[i].innerHTML = containerInnerHTMLs[i];
     }
+}
 
-    // Set click event listener.
-    document.getElementById('mainContainer').addEventListener('click', (e) => {
-        if (e.target.matches('#buttonResetModifiers')) {
-            resetModifiers();
+function resetModifiers() {
+    resetInputs(['#inputUpgradeDiscountPercentage'], 0, syncData);
+}
+
+function resetUpgrades(index) {
+    resetInputs([`#container${TYPES[index]}Upgrades .quantities`], 0, syncData);
+}
+
+function presetUpgrades(index, type) {
+    let inputQuantity;
+    let quantity = 0;
+    let i;
+
+    for (i = 0; i < DS_MAIN[index].length; i++) {
+        if (DS_MAIN[index][i].upgradeCost === false) {
+            continue;
         }
-        else if (e.target.matches('.dropdown-item')) {
-            resetInputs(['#inputUpgradeDiscountPercentage'], toInt(e.target.dataset.value), syncData);
-        }
-        else if (e.target.matches('#buttonResetT4WeaponUpgrades')) {
-            resetUpgrades(0);
-        }
-        else if (e.target.matches('#buttonResetT3WeaponUpgrades')) {
-            resetUpgrades(1);
-        }
-        else if (e.target.matches('#buttonResetT2WeaponUpgrades')) {
-            resetUpgrades(2);
-        }
-        else if (e.target.matches('#buttonResetT1WeaponUpgrades')) {
-            resetUpgrades(3);
-        }
-        else if (e.target.matches('#buttonPresetT4WeaponUpgrades_0')) {
-            presetUpgrades(0, 0);
-        }
-        else if (e.target.matches('#buttonPresetT4WeaponUpgrades_1')) {
-            presetUpgrades(0, 1);
-        }
-        else if (e.target.matches('#buttonPresetT3WeaponUpgrades_0')) {
-            presetUpgrades(1, 0);
-        }
-        else if (e.target.matches('#buttonPresetT3WeaponUpgrades_1')) {
-            presetUpgrades(1, 1);
-        }
-        else if (e.target.matches('#buttonPresetT2WeaponUpgrades_0')) {
-            presetUpgrades(2, 0);
-        }
-        else if (e.target.matches('#buttonPresetT2WeaponUpgrades_1')) {
-            presetUpgrades(2, 1);
-        }
-        else if (e.target.matches('#buttonPresetT1WeaponUpgrades_0')) {
-            presetUpgrades(3, 0);
-        }
-        else if (e.target.matches('#buttonPresetT1WeaponUpgrades_1')) {
-            presetUpgrades(3, 1);
-        }
-        else if (e.target.matches('.btn-decrement')) {
-            updateInputValue('-', e.target.dataset.wcTarget);
-        }
-        else if (e.target.matches('.btn-increment')) {
-            updateInputValue('+', e.target.dataset.wcTarget);
-        }
-    });
-    // Set input event listener.
-    document.getElementById('mainContainer').addEventListener('input', (e) => {
-        if (e.target.matches('.sync-data')) {
-            // Minimum value is 0.
-            if (e.target.value < 0) {
-                e.target.value = 0;
+
+        // MK1 to MK2.
+        if (type === 0) {
+            // Skip MK2 : Level 0 above.
+            if (DS_MAIN[index][i].mark === 2 && DS_MAIN[index][i].level > 0) {
+                continue;
             }
-            syncData();
+            // Skip all MK3.
+            else if (DS_MAIN[index][i].mark === 3) {
+                continue;
+            }
         }
-    });
+        // MK2 to MK3.
+        else {
+            // Skip all MK1.
+            if (DS_MAIN[index][i].mark === 1) {
+                continue;
+            }
+            // Skip MK2: Level 0 only.
+            else if (DS_MAIN[index][i].mark === 2 && DS_MAIN[index][i].level === 0) {
+                continue;
+            }
+        }
 
+        inputQuantity = document.getElementById(`inputQuantity${TYPES[index]}_${i}`);
+        quantity = toInt(inputQuantity.value);
+        inputQuantity.value = ++quantity;
+    }
+
+    syncData();
+}
+
+function handleMainClick(e) {
+    if (e.target.matches('#buttonResetModifiers')) {
+        resetModifiers();
+    }
+    else if (e.target.matches('.dropdown-item')) {
+        resetInputs(['#inputUpgradeDiscountPercentage'], toInt(e.target.dataset.value), syncData);
+    }
+    else if (e.target.matches('#buttonResetT4WeaponUpgrades')) {
+        resetUpgrades(0);
+    }
+    else if (e.target.matches('#buttonResetT3WeaponUpgrades')) {
+        resetUpgrades(1);
+    }
+    else if (e.target.matches('#buttonResetT2WeaponUpgrades')) {
+        resetUpgrades(2);
+    }
+    else if (e.target.matches('#buttonResetT1WeaponUpgrades')) {
+        resetUpgrades(3);
+    }
+    else if (e.target.matches('#buttonPresetT4WeaponUpgrades_0')) {
+        presetUpgrades(0, 0);
+    }
+    else if (e.target.matches('#buttonPresetT4WeaponUpgrades_1')) {
+        presetUpgrades(0, 1);
+    }
+    else if (e.target.matches('#buttonPresetT3WeaponUpgrades_0')) {
+        presetUpgrades(1, 0);
+    }
+    else if (e.target.matches('#buttonPresetT3WeaponUpgrades_1')) {
+        presetUpgrades(1, 1);
+    }
+    else if (e.target.matches('#buttonPresetT2WeaponUpgrades_0')) {
+        presetUpgrades(2, 0);
+    }
+    else if (e.target.matches('#buttonPresetT2WeaponUpgrades_1')) {
+        presetUpgrades(2, 1);
+    }
+    else if (e.target.matches('#buttonPresetT1WeaponUpgrades_0')) {
+        presetUpgrades(3, 0);
+    }
+    else if (e.target.matches('#buttonPresetT1WeaponUpgrades_1')) {
+        presetUpgrades(3, 1);
+    }
+    else if (e.target.matches('.btn-decrement')) {
+        updateInputValue('-', e.target.dataset.wcTarget);
+    }
+    else if (e.target.matches('.btn-increment')) {
+        updateInputValue('+', e.target.dataset.wcTarget);
+    }
+}
+
+function handleMainInput(e) {
+    if (e.target.matches('.sync-data')) {
+        // Minimum value is 0.
+        if (e.target.value < 0) {
+            e.target.value = 0;
+        }
+        syncData();
+    }
+}
+
+function setListeners() {
+    const mainContainer = document.getElementById('mainContainer');
+    mainContainer.removeEventListener('click', handleMainClick);
+    mainContainer.removeEventListener('input', handleMainInput);
+    mainContainer.addEventListener('click', handleMainClick);
+    mainContainer.addEventListener('input', handleMainInput);
+}
+
+function handlePopover() {
     const popoverTriggerList = document.querySelectorAll('[data-bs-toggle="popover"]');
     const popoverList = [...popoverTriggerList].map(popoverTriggerEl => new bootstrap.Popover(popoverTriggerEl));
+}
 
+function init() {
+    initContainers();
+    setListeners();
+    handlePopover();
     syncData();
 }
 
