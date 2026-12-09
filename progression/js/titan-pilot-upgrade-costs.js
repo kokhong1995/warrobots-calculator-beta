@@ -1,6 +1,6 @@
-import { toInt, thousandSeperator, getStrAmount, getPilotRankByLevel } from '/warrobots-calculator-beta/js/data-helper.js?v=1.18.10-beta';
-import { resetInputs, updateNumberInput, handleTotalSummaryElement } from '/warrobots-calculator-beta/js/input-helper.js?v=1.18.10-beta';
-import { applyUpgradeDiscountPercentage } from '/warrobots-calculator-beta/js/modifier-helper.js?v=1.18.10-beta';
+import { toInt, thousandSeperator, getStrAmount, getPilotRankByLevel } from '/warrobots-calculator-beta/js/data-helper.js?v=1.18.11-beta';
+import { resetInputs, updateNumberInput, handleTotalSummaryElement } from '/warrobots-calculator-beta/js/input-helper.js?v=1.18.11-beta';
+import { applyUpgradeDiscountPercentage } from '/warrobots-calculator-beta/js/modifier-helper.js?v=1.18.11-beta';
 
 function updateInputValue(eventType, inputId) {
     updateNumberInput(eventType, inputId, syncData);
@@ -98,15 +98,15 @@ function syncData() {
 
     handleTotalSummaryElement('totalQuantity', totalQuantity, 1);
     handleTotalSummaryElement('totalPlatinumAmount', totalPlatinumAmount, 1, ' Platinum', {
-        totalValueSaved: totalPlatinumAmountSaved, 
+        totalValueSaved: totalPlatinumAmountSaved,
         discountPercentage: experienceBoostPercentage
     });
     handleTotalSummaryElement('totalMemoriumAmount', totalMemoriumAmount, 1, ' Memorium', {
-        totalValueSaved: totalMemoriumAmountSaved, 
+        totalValueSaved: totalMemoriumAmountSaved,
         discountPercentage: upgradeDiscountPercentage
     });
     handleTotalSummaryElement('totalUpgradeTokens', totalUpgradeTokens, 1, ' Upgrade Tokens', {
-        totalValueSaved: totalUpgradeTokensSaved, 
+        totalValueSaved: totalUpgradeTokensSaved,
         discountPercentage: upgradeDiscountPercentage
     });
 }
@@ -303,70 +303,73 @@ function init() {
         if (e.target.matches('#buttonResetModifiers')) {
             resetModifiers();
         }
-        if (e.target.matches('#buttonResetPilotExperienceBoostCosts')) {
+        else if (e.target.matches('.dropdown-item')) {
+            resetInputs(['#' + e.target.dataset.parent], toInt(e.target.dataset.value), syncData);
+        }
+        else if (e.target.matches('#buttonResetPilotExperienceBoostCosts')) {
             resetUpgrades(0);
         }
-        if (e.target.matches('#buttonResetPilotRankPromotionCosts')) {
+        else if (e.target.matches('#buttonResetPilotRankPromotionCosts')) {
             resetUpgrades(1);
         }
-        if (e.target.matches('#buttonResetPilotRandomSkillRollCosts')) {
+        else if (e.target.matches('#buttonResetPilotRandomSkillRollCosts')) {
             resetUpgrades(2);
         }
-        if (e.target.matches('#buttonResetPilotSelectSkillCosts')) {
+        else if (e.target.matches('#buttonResetPilotSelectSkillCosts')) {
             resetUpgrades(3);
         }
-        if (e.target.matches('#buttonResetPilotSkillTierUpgradeCosts')) {
+        else if (e.target.matches('#buttonResetPilotSkillTierUpgradeCosts')) {
             resetUpgrades(4);
         }
-        if (e.target.matches('#buttonPresetPilotExperienceBoostCosts_0')) {
+        else if (e.target.matches('#buttonPresetPilotExperienceBoostCosts_0')) {
             presetUpgrades(0, 0);
         }
-        if (e.target.matches('#buttonPresetPilotExperienceBoostCosts_1')) {
+        else if (e.target.matches('#buttonPresetPilotExperienceBoostCosts_1')) {
             presetUpgrades(0, 1);
         }
-        if (e.target.matches('#buttonPresetPilotExperienceBoostCosts_2')) {
+        else if (e.target.matches('#buttonPresetPilotExperienceBoostCosts_2')) {
             presetUpgrades(0, 2);
         }
-        if (e.target.matches('#buttonPresetPilotExperienceBoostCosts_3')) {
+        else if (e.target.matches('#buttonPresetPilotExperienceBoostCosts_3')) {
             presetUpgrades(0, 3);
         }
-        if (e.target.matches('#buttonPresetPilotExperienceBoostCosts_4')) {
+        else if (e.target.matches('#buttonPresetPilotExperienceBoostCosts_4')) {
             presetUpgrades(0, 4);
         }
-        if (e.target.matches('#buttonPresetPilotExperienceBoostCosts_5')) {
+        else if (e.target.matches('#buttonPresetPilotExperienceBoostCosts_5')) {
             presetUpgrades(0, 5);
         }
-        if (e.target.matches('#buttonPresetPilotExperienceBoostCosts_6')) {
+        else if (e.target.matches('#buttonPresetPilotExperienceBoostCosts_6')) {
             presetUpgrades(0, 6);
         }
-        if (e.target.matches('#buttonPresetPilotExperienceBoostCosts_7')) {
+        else if (e.target.matches('#buttonPresetPilotExperienceBoostCosts_7')) {
             presetUpgrades(0, 7);
         }
-        if (e.target.matches('#buttonPresetPilotExperienceBoostCosts_8')) {
+        else if (e.target.matches('#buttonPresetPilotExperienceBoostCosts_8')) {
             presetUpgrades(0, 8);
         }
-        if (e.target.matches('#buttonPresetPilotExperienceBoostCosts_9')) {
+        else if (e.target.matches('#buttonPresetPilotExperienceBoostCosts_9')) {
             presetUpgrades(0, 9);
         }
-        if (e.target.matches('#buttonPresetPilotExperienceBoostCosts_10')) {
+        else if (e.target.matches('#buttonPresetPilotExperienceBoostCosts_10')) {
             presetUpgrades(0, 10);
         }
-        if (e.target.matches('#buttonPresetPilotRankPromotionCosts')) {
+        else if (e.target.matches('#buttonPresetPilotRankPromotionCosts')) {
             presetUpgrades(1, 0);
         }
-        if (e.target.matches('#buttonPresetPilotRandomSkillRollCosts')) {
+        else if (e.target.matches('#buttonPresetPilotRandomSkillRollCosts')) {
             presetUpgrades(2, 0);
         }
-        if (e.target.matches('#buttonPresetPilotSelectSkillCosts')) {
+        else if (e.target.matches('#buttonPresetPilotSelectSkillCosts')) {
             presetUpgrades(3, 0);
         }
-        if (e.target.matches('#buttonPresetPilotSkillTierUpgradeCosts')) {
+        else if (e.target.matches('#buttonPresetPilotSkillTierUpgradeCosts')) {
             presetUpgrades(4, 0);
         }
-        if (e.target.matches('.btn-decrement')) {
+        else if (e.target.matches('.btn-decrement')) {
             updateInputValue('-', e.target.dataset.wcTarget);
         }
-        if (e.target.matches('.btn-increment')) {
+        else if (e.target.matches('.btn-increment')) {
             updateInputValue('+', e.target.dataset.wcTarget);
         }
     });

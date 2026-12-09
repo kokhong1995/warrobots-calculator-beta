@@ -1,6 +1,6 @@
-import { toInt, thousandSeperator, getStrAmount } from '/warrobots-calculator-beta/js/data-helper.js?v=1.18.10-beta';
-import { resetInputs, updateNumberInput, handleTotalSummaryElement } from '/warrobots-calculator-beta/js/input-helper.js?v=1.18.10-beta';
-import { applyUpgradeDiscountPercentage } from '/warrobots-calculator-beta/js/modifier-helper.js?v=1.18.10-beta';
+import { toInt, thousandSeperator, getStrAmount } from '/warrobots-calculator-beta/js/data-helper.js?v=1.18.11-beta';
+import { resetInputs, updateNumberInput, handleTotalSummaryElement } from '/warrobots-calculator-beta/js/input-helper.js?v=1.18.11-beta';
+import { applyUpgradeDiscountPercentage } from '/warrobots-calculator-beta/js/modifier-helper.js?v=1.18.11-beta';
 
 function syncData() {
     const inputUpgradeDiscountPercentage = document.getElementById('inputUpgradeDiscountPercentage');
@@ -151,7 +151,7 @@ function handleMainClick(e) {
         resetModifiers();
     }
     else if (e.target.matches('.dropdown-item')) {
-        resetInputs(['#inputUpgradeDiscountPercentage'], toInt(e.target.dataset.value), syncData);
+        resetInputs(['#' + e.target.dataset.parent], toInt(e.target.dataset.value), syncData);
     }
     else if (e.target.matches('#buttonResetDroneUpgrades')) {
         resetUpgrades(0);
