@@ -158,5 +158,13 @@ const DS_BLACK_MARKET_CHESTS = [
         keys: 3333,
         eventSpecific: true,
         active: false
+    },
+    {
+        name: 'Promo (6000)',
+        fromLevel: 6,
+        toLevel: 30,
+        keys: 6000,
+        eventSpecific: true,
+        active: true
     }
 ];
