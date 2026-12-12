@@ -1,4 +1,4 @@
-import { toInt, getStrAmount, getStrDuration, thousandSeperator } from './data-helper.js?v=1.18.12-beta';
+import { toInt, getStrAmount, getStrDuration, thousandSeperator } from './data-helper.js?v=1.19.0-beta';
 
 const resetInputs = (selectors, value = '', callback) => {
     let i, j;
@@ -9,6 +9,23 @@ const resetInputs = (selectors, value = '', callback) => {
 
         for (j = 0; j < inputs.length; j++) {
             inputs[j].value = value;
+        }
+    }
+
+    if (callback && typeof callback === 'function') {
+        callback();
+    }
+};
+
+const resetCheckboxes = (selectors, value = false, callback) => {
+    let i, j;
+    let inputs;
+
+    for (i = 0; i < selectors.length; i++) {
+        inputs = document.querySelectorAll(selectors[i]);
+
+        for (j = 0; j < inputs.length; j++) {
+            inputs[j].checked = value;
         }
     }
 
@@ -72,4 +89,4 @@ const handleTotalSummaryElement = (id, value, formatMethod, postfix, discountDet
     }
 };
 
-export { resetInputs, updateNumberInput, handleTotalSummaryElement };
+export { resetInputs, resetCheckboxes, updateNumberInput, handleTotalSummaryElement };
