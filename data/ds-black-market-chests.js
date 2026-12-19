@@ -141,7 +141,7 @@ const DS_BLACK_MARKET_CHESTS = [
         toLevel: 30,
         keys: 1000,
         eventSpecific: true,
-        active: false
+        active: true
     },
     {
         name: 'Promo (2000)',
@@ -165,7 +165,7 @@ const DS_BLACK_MARKET_CHESTS = [
         toLevel: 30,
         keys: 5000,
         eventSpecific: true,
-        active: true
+        active: false
     },
     {
         name: 'Promo (6000)',
@@ -173,6 +173,6 @@ const DS_BLACK_MARKET_CHESTS = [
         toLevel: 30,
         keys: 6000,
         eventSpecific: true,
-        active: true
+        active: false
     }
 ];

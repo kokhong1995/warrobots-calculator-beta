@@ -1,6 +1,6 @@
-import { toInt, thousandSeperator, getStrLevel, getStrAmount, getStrDuration } from '/warrobots-calculator-beta/js/data-helper.js?v=1.19.1-beta';
-import { resetInputs, updateNumberInput, handleTotalSummaryElement } from '/warrobots-calculator-beta/js/input-helper.js?v=1.19.1-beta';
-import { applyUpgradeDiscountPercentage } from '/warrobots-calculator-beta/js/modifier-helper.js?v=1.19.1-beta';
+import { toInt, thousandSeperator, getStrLevel, getStrAmount, getStrDuration } from '/warrobots-calculator-beta/js/data-helper.js?v=1.19.3-beta';
+import { resetInputs, updateNumberInput, handleTotalSummaryElement, shareLink, importInputsFromUrl } from '/warrobots-calculator-beta/js/input-helper.js?v=1.19.3-beta';
+import { applyUpgradeDiscountPercentage } from '/warrobots-calculator-beta/js/modifier-helper.js?v=1.19.3-beta';
 
 function syncData() {
     const inputUpgradeDiscountPercentage = document.getElementById('inputUpgradeDiscountPercentage');
@@ -200,7 +200,7 @@ function presetUpgrades(index, type) {
     syncData();
 }
 
-function handleMainClick(e) {
+async function handleMainClick(e) {
     if (e.target.matches('#buttonResetModifiers')) {
         resetModifiers();
     }
@@ -249,6 +249,9 @@ function handleMainClick(e) {
     else if (e.target.matches('.btn-increment')) {
         updateInputValue('+', e.target.dataset.wcTarget);
     }
+    else if (e.target.matches('#shareLink')) {
+        await shareLink(e.target);
+    }
 }
 
 function handleMainInput(e) {
@@ -274,11 +277,11 @@ function handlePopover() {
     const popoverList = [...popoverTriggerList].map(popoverTriggerEl => new bootstrap.Popover(popoverTriggerEl));
 }
 
-function init() {
+async function init() {
     initContainers();
     setListeners();
     handlePopover();
-    syncData();
+    await importInputsFromUrl(syncData);
 }
 
 const TYPES = ['T4Weapon', 'T3Weapon', 'T2Weapon', 'T1Weapon'];

@@ -1,10 +1,6 @@
-import { toInt, thousandSeperator, getStrAmount, getPilotRankByLevel, getLeaderboardPoints } from '/warrobots-calculator-beta/js/data-helper.js?v=1.19.1-beta';
-import { resetInputs, updateNumberInput, handleTotalSummaryElement } from '/warrobots-calculator-beta/js/input-helper.js?v=1.19.1-beta';
-import { applyUpgradeDiscountPercentage, calculateTotalTitanDeployPoints } from '/warrobots-calculator-beta/js/modifier-helper.js?v=1.19.1-beta';
-
-function updateInputValue(eventType, inputId) {
-    updateNumberInput(eventType, inputId, syncData);
-}
+import { toInt, thousandSeperator, getStrAmount, getPilotRankByLevel, getLeaderboardPoints } from '/warrobots-calculator-beta/js/data-helper.js?v=1.19.3-beta';
+import { resetInputs, updateNumberInput, handleTotalSummaryElement, shareLink, importInputsFromUrl } from '/warrobots-calculator-beta/js/input-helper.js?v=1.19.3-beta';
+import { applyUpgradeDiscountPercentage, calculateTotalTitanDeployPoints } from '/warrobots-calculator-beta/js/modifier-helper.js?v=1.19.3-beta';
 
 function syncData() {
     const inputUpgradeDiscountPercentage = document.getElementById('inputUpgradeDiscountPercentage');
@@ -22,35 +18,35 @@ function syncData() {
     upgradeDiscountPercentage = Math.abs(toInt(inputUpgradeDiscountPercentage.value));
     experienceBoostPercentage = Math.abs(toInt(inputExperienceBoostPercentage.value));
 
-    for (i = 0; i < DS_PILOT_RUSH.length; i++) {
-        for (j = 0; j < DS_PILOT_RUSH[i].length; j++) {
-            if (DS_PILOT_RUSH[i][j].upgradeCost === false) {
+    for (i = 0; i < DS_MAIN.length; i++) {
+        for (j = 0; j < DS_MAIN[i].length; j++) {
+            if (DS_MAIN[i][j].upgradeCost === false) {
                 continue;
             }
 
             // For tracking the XP Boost costs.
             if (i === 0) {
-                for (k = DS_PILOT_RUSH[i][j].fromLevel; k <= DS_PILOT_RUSH[i][j].toLevel; k++) {
+                for (k = DS_MAIN[i][j].fromLevel; k <= DS_MAIN[i][j].toLevel; k++) {
                     inputQuantity = document.getElementById(`inputQuantity${TYPES[i]}_${j}_${k}`);
                     quantity = toInt(inputQuantity.value);
                     totalQuantity += quantity;
 
                     spanExperienceAmount = document.getElementById(`spanExperienceAmount${TYPES[i]}_${j}_${k}`);
-                    experienceAmount = DS_PILOT_RUSH[i][j].xp * quantity;
+                    experienceAmount = DS_MAIN[i][j].xp * quantity;
                     spanExperienceAmount.textContent = getStrAmount(experienceAmount);
                     spanExperienceAmount.parentElement.title = thousandSeperator(experienceAmount, ' ') + ' XP';
 
-                    if (DS_PILOT_RUSH[i][j].upgradeCost.currency === 'Gold') {
+                    if (DS_MAIN[i][j].upgradeCost.currency === 'Gold') {
                         spanGoldAmount = document.getElementById(`spanGoldAmount${TYPES[i]}_${j}_${k}`);
-                        if (DS_PILOT_RUSH[i][j].upgradeCost.discountable === true) {
-                            goldAmount = applyUpgradeDiscountPercentage(experienceBoostPercentage, DS_PILOT_RUSH[i][j].upgradeCost.value, 1) * quantity;
+                        if (DS_MAIN[i][j].upgradeCost.discountable === true) {
+                            goldAmount = applyUpgradeDiscountPercentage(experienceBoostPercentage, DS_MAIN[i][j].upgradeCost.value, 1) * quantity;
 
                             if (experienceBoostPercentage > 0) {
-                                totalGoldAmountSaved += (DS_PILOT_RUSH[i][j].upgradeCost.value * quantity) - goldAmount;
+                                totalGoldAmountSaved += (DS_MAIN[i][j].upgradeCost.value * quantity) - goldAmount;
                             }
                         }
                         else {
-                            goldAmount = DS_PILOT_RUSH[i][j].upgradeCost.value * quantity;
+                            goldAmount = DS_MAIN[i][j].upgradeCost.value * quantity;
                         }
                         spanGoldAmount.textContent = getStrAmount(goldAmount);
                         spanGoldAmount.parentElement.title = thousandSeperator(goldAmount, ' ') + ' Gold';
@@ -69,33 +65,33 @@ function syncData() {
                 quantity = toInt(inputQuantity.value);
                 totalQuantity += quantity;
 
-                if (DS_PILOT_RUSH[i][j].upgradeCost.currency === 'Memorium') {
+                if (DS_MAIN[i][j].upgradeCost.currency === 'Memorium') {
                     spanMemoriumAmount = document.getElementById(`spanMemoriumAmount${TYPES[i]}_${j}`);
-                    if (DS_PILOT_RUSH[i][j].upgradeCost.discountable === true) {
-                        memoriumAmount = applyUpgradeDiscountPercentage(upgradeDiscountPercentage, DS_PILOT_RUSH[i][j].upgradeCost.value, 1) * quantity;
+                    if (DS_MAIN[i][j].upgradeCost.discountable === true) {
+                        memoriumAmount = applyUpgradeDiscountPercentage(upgradeDiscountPercentage, DS_MAIN[i][j].upgradeCost.value, 1) * quantity;
 
                         if (upgradeDiscountPercentage > 0) {
-                            totalMemoriumAmountSaved += (DS_PILOT_RUSH[i][j].upgradeCost.value * quantity) - memoriumAmount;
+                            totalMemoriumAmountSaved += (DS_MAIN[i][j].upgradeCost.value * quantity) - memoriumAmount;
                         }
                     }
                     else {
-                        memoriumAmount = DS_PILOT_RUSH[i][j].upgradeCost.value * quantity;
+                        memoriumAmount = DS_MAIN[i][j].upgradeCost.value * quantity;
                     }
                     spanMemoriumAmount.textContent = getStrAmount(memoriumAmount);
                     spanMemoriumAmount.parentElement.title = thousandSeperator(memoriumAmount, ' ') + ' Memorium';
                     totalMemoriumAmount += memoriumAmount;
                 }
-                if (DS_PILOT_RUSH[i][j].upgradeCost.currency === 'UpgradeToken') {
+                if (DS_MAIN[i][j].upgradeCost.currency === 'UpgradeToken') {
                     spanUpgradeTokens = document.getElementById(`spanUpgradeTokens${TYPES[i]}_${j}`);
-                    if (DS_PILOT_RUSH[i][j].upgradeCost.discountable === true) {
-                        upgradeTokens = applyUpgradeDiscountPercentage(upgradeDiscountPercentage, DS_PILOT_RUSH[i][j].upgradeCost.value, 1) * quantity;
+                    if (DS_MAIN[i][j].upgradeCost.discountable === true) {
+                        upgradeTokens = applyUpgradeDiscountPercentage(upgradeDiscountPercentage, DS_MAIN[i][j].upgradeCost.value, 1) * quantity;
 
                         if (upgradeDiscountPercentage > 0) {
-                            totalUpgradeTokensSaved += (DS_PILOT_RUSH[i][j].upgradeCost.value * quantity) - upgradeTokens;
+                            totalUpgradeTokensSaved += (DS_MAIN[i][j].upgradeCost.value * quantity) - upgradeTokens;
                         }
                     }
                     else {
-                        upgradeTokens = DS_PILOT_RUSH[i][j].upgradeCost.value * quantity;
+                        upgradeTokens = DS_MAIN[i][j].upgradeCost.value * quantity;
                     }
                     spanUpgradeTokens.textContent = getStrAmount(upgradeTokens);
                     spanUpgradeTokens.parentElement.title = thousandSeperator(upgradeTokens, ' ') + ' Upgrade Tokens';
@@ -103,7 +99,7 @@ function syncData() {
                 }
 
                 spanPoints = document.getElementById(`spanPoints${TYPES[i]}_${j}`);
-                points = getLeaderboardPoints({ name: 'PilotRush', type: 'promoteRank' }, { level: DS_PILOT_RUSH[i][j].level }) * quantity;
+                points = getLeaderboardPoints({ name: 'PilotRush', type: 'promoteRank' }, { level: DS_MAIN[i][j].level }) * quantity;
                 spanPoints.textContent = getStrAmount(points);
                 spanPoints.parentElement.title = thousandSeperator(points, ' ') + ' Points';
                 totalPoints += points;
@@ -130,6 +126,84 @@ function syncData() {
     handleTotalSummaryElement('totalPoints', totalPoints, 1, ' Points');
 }
 
+function updateInputValue(eventType, inputId) {
+    updateNumberInput(eventType, inputId, syncData);
+}
+
+function initContainers() {
+    const containers = [];
+    const containerInnerHTMLs = [];
+    let i, j, k;
+
+    for (i = 0; i < TYPES.length; i++) {
+        containers.push(document.getElementById(getContainerIdByTypeIndex(i)));
+        containerInnerHTMLs.push('');
+    }
+
+    for (i = 0; i < DS_MAIN.length; i++) {
+        for (j = 0; j < DS_MAIN[i].length; j++) {
+            if (DS_MAIN[i][j].upgradeCost === false) {
+                continue;
+            }
+
+            if (i === 0) {
+                for (k = DS_MAIN[i][j].fromLevel; k <= DS_MAIN[i][j].toLevel; k++) {
+                    containerInnerHTMLs[i] += '<div class="col-md-6">' +
+                        '<div class="item">' + '<div class="row align-items-center">' +
+                        `<div class="col"><div class="item-title">Rank ${getPilotRankByLevel(k)}: Level ${k}</div>` +
+                        '</div>' +
+                        '<div class="col">' +
+                        '<div class="input-group">' +
+                        `<button type="button" class="btn btn-danger btn-decrement" data-wc-target="inputQuantity${TYPES[i]}_${j}_${k}">-</button>` +
+                        `<input id="inputQuantity${TYPES[i]}_${j}_${k}" type="number" class="form-control quantities sync-data" min="0" value="0">` +
+                        `<button type="button" class="btn btn-success btn-increment" data-wc-target="inputQuantity${TYPES[i]}_${j}_${k}">+</button>` +
+                        '</div>' +
+                        '</div>' +
+                        '<div class="col-12">' +
+                        '<div class="d-flex flex-wrap gap-1 mt-2">' +
+                        `<span class="badge bg-light text-dark border" title="0 XP">XP: <span id="spanExperienceAmount${TYPES[i]}_${j}_${k}" class="experience-amount">0</span></span>` +
+                        `<span class="badge bg-light text-dark border" title="0 Gold">Gold: <span id="spanGoldAmount${TYPES[i]}_${j}_${k}" class="gold-amount">0</span></span>` +
+                        `<span class="badge bg-light text-dark border" title="0 Points">Points: <span id="spanPoints${TYPES[i]}_${j}_${k}" class="points">0</span></span>` +
+                        '</div>' +
+                        '</div>' +
+                        '</div>' +
+                        '</div>' +
+                        '</div>';
+                }
+
+                k = 0;
+            }
+            else {
+                containerInnerHTMLs[i] += '<div class="col-md-6">' +
+                    '<div class="item">' + '<div class="row align-items-center">' +
+                    `<div class="col"><div class="item-title">Rank ${getPilotRankByLevel(DS_MAIN[i][j].level)}: Level ${DS_MAIN[i][j].level}</div>` +
+                    '</div>' +
+                    '<div class="col">' +
+                    '<div class="input-group">' +
+                    `<button type="button" class="btn btn-danger btn-decrement" data-wc-target="inputQuantity${TYPES[i]}_${j}">-</button>` +
+                    `<input id="inputQuantity${TYPES[i]}_${j}" type="number" class="form-control quantities sync-data" min="0" value="0">` +
+                    `<button type="button" class="btn btn-success btn-increment" data-wc-target="inputQuantity${TYPES[i]}_${j}">+</button>` +
+                    '</div>' +
+                    '</div>' +
+                    '<div class="col-12">' +
+                    '<div class="d-flex flex-wrap gap-1 mt-2">' +
+                    `<span class="badge bg-light text-dark border" title="0 Memorium">Memorium: <span id="spanMemoriumAmount${TYPES[i]}_${j}" class="memorium-amount">0</span></span>` +
+                    `<span class="badge bg-light text-dark border" title="0 Upgrade Tokens">Upgrade Tokens: <span id="spanUpgradeTokens${TYPES[i]}_${j}" class="upgrade-tokens">0</span></span>` +
+                    `<span class="badge bg-light text-dark border" title="0 Points">Points: <span id="spanPoints${TYPES[i]}_${j}" class="points">0</span></span>` +
+                    '</div>' +
+                    '</div>' +
+                    '</div>' +
+                    '</div>' +
+                    '</div>';
+            }
+        }
+    }
+
+    for (i = 0; i < containers.length; i++) {
+        containers[i].innerHTML = containerInnerHTMLs[i];
+    }
+}
+
 function resetModifiers() {
     resetInputs([
         '#inputUpgradeDiscountPercentage', '#inputExperienceBoostPercentage',
@@ -150,14 +224,14 @@ function presetUpgrades(index, type) {
     let quantity = 0;
     let i, j, k;
 
-    for (i = 0; i < DS_PILOT_RUSH.length; i++) {
-        for (j = 0; j < DS_PILOT_RUSH[i].length; j++) {
-            if (DS_PILOT_RUSH[i][j].upgradeCost === false) {
+    for (i = 0; i < DS_MAIN.length; i++) {
+        for (j = 0; j < DS_MAIN[i].length; j++) {
+            if (DS_MAIN[i][j].upgradeCost === false) {
                 continue;
             }
 
             if (index === 0 && i === 0) {
-                for (k = DS_PILOT_RUSH[i][j].fromLevel; k <= DS_PILOT_RUSH[i][j].toLevel; k++) {
+                for (k = DS_MAIN[i][j].fromLevel; k <= DS_MAIN[i][j].toLevel; k++) {
                     if (type === 0 && (!(k >= 1 && k <= 10))) {
                         continue;
                     }
@@ -198,145 +272,88 @@ function presetUpgrades(index, type) {
     syncData();
 }
 
-function init() {
-    const containers = [];
-    const containerInnerHTMLs = [];
-    let i, j, k;
-
-    for (i = 0; i < TYPES.length; i++) {
-        containers.push(document.getElementById(getContainerIdByTypeIndex(i)));
-        containerInnerHTMLs.push('');
+async function handleMainClick(e) {
+    if (e.target.matches('#buttonResetModifiers')) {
+        resetModifiers();
     }
-
-    for (i = 0; i < DS_PILOT_RUSH.length; i++) {
-        for (j = 0; j < DS_PILOT_RUSH[i].length; j++) {
-            if (DS_PILOT_RUSH[i][j].upgradeCost === false) {
-                continue;
-            }
-
-            if (i === 0) {
-                for (k = DS_PILOT_RUSH[i][j].fromLevel; k <= DS_PILOT_RUSH[i][j].toLevel; k++) {
-                    containerInnerHTMLs[i] += '<div class="col-md-6">' +
-                        '<div class="item">' + '<div class="row align-items-center">' +
-                        `<div class="col"><div class="item-title">Rank ${getPilotRankByLevel(k)}: Level ${k}</div>` +
-                        '</div>' +
-                        '<div class="col">' +
-                        '<div class="input-group">' +
-                        `<button type="button" class="btn btn-danger btn-decrement" data-wc-target="inputQuantity${TYPES[i]}_${j}_${k}">-</button>` +
-                        `<input id="inputQuantity${TYPES[i]}_${j}_${k}" type="number" class="form-control quantities sync-data" min="0" value="0">` +
-                        `<button type="button" class="btn btn-success btn-increment" data-wc-target="inputQuantity${TYPES[i]}_${j}_${k}">+</button>` +
-                        '</div>' +
-                        '</div>' +
-                        '<div class="col-12">' +
-                        '<div class="d-flex flex-wrap gap-1 mt-2">' +
-                        `<span class="badge bg-light text-dark border" title="0 XP">XP: <span id="spanExperienceAmount${TYPES[i]}_${j}_${k}" class="experience-amount">0</span></span>` +
-                        `<span class="badge bg-light text-dark border" title="0 Gold">Gold: <span id="spanGoldAmount${TYPES[i]}_${j}_${k}" class="gold-amount">0</span></span>` +
-                        `<span class="badge bg-light text-dark border" title="0 Points">Points: <span id="spanPoints${TYPES[i]}_${j}_${k}" class="points">0</span></span>` +
-                        '</div>' +
-                        '</div>' +
-                        '</div>' +
-                        '</div>' +
-                        '</div>';
-                }
-
-                k = 0;
-            }
-            else {
-                containerInnerHTMLs[i] += '<div class="col-md-6">' +
-                    '<div class="item">' + '<div class="row align-items-center">' +
-                    `<div class="col"><div class="item-title">Rank ${getPilotRankByLevel(DS_PILOT_RUSH[i][j].level)}: Level ${DS_PILOT_RUSH[i][j].level}</div>` +
-                    '</div>' +
-                    '<div class="col">' +
-                    '<div class="input-group">' +
-                    `<button type="button" class="btn btn-danger btn-decrement" data-wc-target="inputQuantity${TYPES[i]}_${j}">-</button>` +
-                    `<input id="inputQuantity${TYPES[i]}_${j}" type="number" class="form-control quantities sync-data" min="0" value="0">` +
-                    `<button type="button" class="btn btn-success btn-increment" data-wc-target="inputQuantity${TYPES[i]}_${j}">+</button>` +
-                    '</div>' +
-                    '</div>' +
-                    '<div class="col-12">' +
-                    '<div class="d-flex flex-wrap gap-1 mt-2">' +
-                    `<span class="badge bg-light text-dark border" title="0 Memorium">Memorium: <span id="spanMemoriumAmount${TYPES[i]}_${j}" class="memorium-amount">0</span></span>` +
-                    `<span class="badge bg-light text-dark border" title="0 Upgrade Tokens">Upgrade Tokens: <span id="spanUpgradeTokens${TYPES[i]}_${j}" class="upgrade-tokens">0</span></span>` +
-                    `<span class="badge bg-light text-dark border" title="0 Points">Points: <span id="spanPoints${TYPES[i]}_${j}" class="points">0</span></span>` +
-                    '</div>' +
-                    '</div>' +
-                    '</div>' +
-                    '</div>' +
-                    '</div>';
-            }
-        }
+    else if (e.target.matches('.dropdown-item')) {
+        resetInputs(['#' + e.target.dataset.parent], toInt(e.target.dataset.value), syncData);
     }
-
-    for (i = 0; i < containers.length; i++) {
-        containers[i].innerHTML = containerInnerHTMLs[i];
+    else if (e.target.matches('#buttonResetPilotExperienceBoostCosts')) {
+        resetUpgrades(0);
     }
+    else if (e.target.matches('#buttonResetPilotRankPromotionCosts')) {
+        resetUpgrades(1);
+    }
+    else if (e.target.matches('#buttonPresetPilotExperienceBoostCosts_0')) {
+        presetUpgrades(0, 0);
+    }
+    else if (e.target.matches('#buttonPresetPilotExperienceBoostCosts_1')) {
+        presetUpgrades(0, 1);
+    }
+    else if (e.target.matches('#buttonPresetPilotExperienceBoostCosts_2')) {
+        presetUpgrades(0, 2);
+    }
+    else if (e.target.matches('#buttonPresetPilotExperienceBoostCosts_3')) {
+        presetUpgrades(0, 3);
+    }
+    else if (e.target.matches('#buttonPresetPilotExperienceBoostCosts_4')) {
+        presetUpgrades(0, 4);
+    }
+    else if (e.target.matches('#buttonPresetPilotExperienceBoostCosts_5')) {
+        presetUpgrades(0, 5);
+    }
+    else if (e.target.matches('#buttonPresetPilotExperienceBoostCosts_6')) {
+        presetUpgrades(0, 6);
+    }
+    else if (e.target.matches('#buttonPresetPilotExperienceBoostCosts_7')) {
+        presetUpgrades(0, 7);
+    }
+    else if (e.target.matches('#buttonPresetPilotRankPromotionCosts')) {
+        presetUpgrades(1, 0);
+    }
+    else if (e.target.matches('.btn-decrement')) {
+        updateInputValue('-', e.target.dataset.wcTarget);
+    }
+    else if (e.target.matches('.btn-increment')) {
+        updateInputValue('+', e.target.dataset.wcTarget);
+    }
+    else if (e.target.matches('#shareLink')) {
+        await shareLink(e.target);
+    }
+}
 
-    // Set click event listener.
-    document.getElementById('mainContainer').addEventListener('click', (e) => {
-        if (e.target.matches('#buttonResetModifiers')) {
-            resetModifiers();
+function handleMainInput(e) {
+    if (e.target.matches('.sync-data')) {
+        // Minimum value is 0.
+        if (e.target.value < 0) {
+            e.target.value = 0;
         }
-        else if (e.target.matches('.dropdown-item')) {
-            resetInputs(['#' + e.target.dataset.parent], toInt(e.target.dataset.value), syncData);
-        }
-        else if (e.target.matches('#buttonResetPilotExperienceBoostCosts')) {
-            resetUpgrades(0);
-        }
-        else if (e.target.matches('#buttonResetPilotRankPromotionCosts')) {
-            resetUpgrades(1);
-        }
-        else if (e.target.matches('#buttonPresetPilotExperienceBoostCosts_0')) {
-            presetUpgrades(0, 0);
-        }
-        else if (e.target.matches('#buttonPresetPilotExperienceBoostCosts_1')) {
-            presetUpgrades(0, 1);
-        }
-        else if (e.target.matches('#buttonPresetPilotExperienceBoostCosts_2')) {
-            presetUpgrades(0, 2);
-        }
-        else if (e.target.matches('#buttonPresetPilotExperienceBoostCosts_3')) {
-            presetUpgrades(0, 3);
-        }
-        else if (e.target.matches('#buttonPresetPilotExperienceBoostCosts_4')) {
-            presetUpgrades(0, 4);
-        }
-        else if (e.target.matches('#buttonPresetPilotExperienceBoostCosts_5')) {
-            presetUpgrades(0, 5);
-        }
-        else if (e.target.matches('#buttonPresetPilotExperienceBoostCosts_6')) {
-            presetUpgrades(0, 6);
-        }
-        else if (e.target.matches('#buttonPresetPilotExperienceBoostCosts_7')) {
-            presetUpgrades(0, 7);
-        }
-        else if (e.target.matches('#buttonPresetPilotRankPromotionCosts')) {
-            presetUpgrades(1, 0);
-        }
-        else if (e.target.matches('.btn-decrement')) {
-            updateInputValue('-', e.target.dataset.wcTarget);
-        }
-        else if (e.target.matches('.btn-increment')) {
-            updateInputValue('+', e.target.dataset.wcTarget);
-        }
-    });
-    // Set input event listener.
-    document.getElementById('mainContainer').addEventListener('input', (e) => {
-        if (e.target.matches('.sync-data')) {
-            // Minimum value is 0.
-            if (e.target.value < 0) {
-                e.target.value = 0;
-            }
-            syncData();
-        }
-    });
+        syncData();
+    }
+}
 
+function setListeners() {
+    const mainContainer = document.getElementById('mainContainer');
+    mainContainer.removeEventListener('click', handleMainClick);
+    mainContainer.removeEventListener('input', handleMainInput);
+    mainContainer.addEventListener('click', handleMainClick);
+    mainContainer.addEventListener('input', handleMainInput);
+}
+
+function handlePopover() {
     const popoverTriggerList = document.querySelectorAll('[data-bs-toggle="popover"]');
     const popoverList = [...popoverTriggerList].map(popoverTriggerEl => new bootstrap.Popover(popoverTriggerEl));
+}
 
-    syncData();
+async function init() {
+    initContainers();
+    setListeners();
+    handlePopover();
+    await importInputsFromUrl(syncData);
 }
 
 const TYPES = ['PilotExperienceBoost', 'PilotRankPromotion'];
-const DS_PILOT_RUSH = [DS_ROBOT_EXPERIENCE_BOOST_COSTS, DS_ROBOT_PILOT_RANK_PROMOTION_COSTS];
+const DS_MAIN = [DS_ROBOT_EXPERIENCE_BOOST_COSTS, DS_ROBOT_PILOT_RANK_PROMOTION_COSTS];
 
 init();

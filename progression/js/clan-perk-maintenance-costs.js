@@ -1,6 +1,6 @@
-import { toInt, thousandSeperator, getStrAmount } from '/warrobots-calculator-beta/js/data-helper.js?v=1.19.1-beta';
-import { resetInputs, resetCheckboxes, handleTotalSummaryElement } from '/warrobots-calculator-beta/js/input-helper.js?v=1.19.1-beta';
-import { getSurchargesByMemberCount, applySurchargePercentage } from '/warrobots-calculator-beta/js/modifier-helper.js?v=1.19.1-beta';
+import { toInt, thousandSeperator, getStrAmount } from '/warrobots-calculator-beta/js/data-helper.js?v=1.19.3-beta';
+import { resetInputs, resetCheckboxes, handleTotalSummaryElement, shareLink, importInputsFromUrl } from '/warrobots-calculator-beta/js/input-helper.js?v=1.19.3-beta';
+import { getSurchargesByMemberCount, applySurchargePercentage } from '/warrobots-calculator-beta/js/modifier-helper.js?v=1.19.3-beta';
 
 function syncData() {
     const inputClanMemberCount = document.getElementById('inputClanMemberCount');
@@ -51,7 +51,7 @@ function resetModifiers() {
 
 function resetClanPerkMaintenance(index) {
     resetCheckboxes([`#container${TYPES[index]} input[type="checkbox"]`]);
-    resetInputs([`#container${TYPES[index]} .levels`], '1 selected', syncData);
+    resetInputs([`#container${TYPES[index]} .levels`], 1, syncData);
 }
 
 function presetClanPerkMaintenance(index) {
@@ -86,7 +86,7 @@ function initContainers() {
             dropdownHTML = `<select class="form-select form-select-sm w-auto levels sync-data" id="inputLevel${TYPES[i]}_${j}" data-target="inputSwitch${TYPES[i]}_${j}" aria-label="${DS_MAIN[i][j].name}">`;
             for (k = 0; k < DS_MAIN[i][j].levels.length; k++) {
                 if (DS_MAIN[i][j].levels[k].active === true) {
-                    dropdownHTML += `<option value="${DS_MAIN[i][j].levels[k].level}${k === 0 ? ' selected' : ''}">Level ${DS_MAIN[i][j].levels[k].level}</option>`;
+                    dropdownHTML += `<option value="${DS_MAIN[i][j].levels[k].level}"${k === 0 ? ' selected' : ''}>Level ${DS_MAIN[i][j].levels[k].level}</option>`;
                 }
             }
             dropdownHTML += '</select>';
@@ -119,7 +119,7 @@ function initContainers() {
     }
 }
 
-function handleMainClick(e) {
+async function handleMainClick(e) {
     if (e.target.matches('#buttonResetModifiers')) {
         resetModifiers();
     }
@@ -128,6 +128,9 @@ function handleMainClick(e) {
     }
     else if (e.target.matches('#buttonPresetClanPerkMaintenance')) {
         presetClanPerkMaintenance(0);
+    }
+    else if (e.target.matches('#shareLink')) {
+        await shareLink(e.target);
     }
 }
 
@@ -154,11 +157,11 @@ function handlePopover() {
     const popoverList = [...popoverTriggerList].map(popoverTriggerEl => new bootstrap.Popover(popoverTriggerEl));
 }
 
-function init() {
+async function init() {
     initContainers();
     setListeners();
     handlePopover();
-    syncData();
+    await importInputsFromUrl(syncData);
 }
 
 const TYPES = ['ClanPerkMaintenance'];

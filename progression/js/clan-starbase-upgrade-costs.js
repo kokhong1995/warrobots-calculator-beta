@@ -1,5 +1,5 @@
-import { toInt, thousandSeperator, getStrAmount } from '/warrobots-calculator-beta/js/data-helper.js?v=1.19.1-beta';
-import { handleTotalSummaryElement } from '/warrobots-calculator-beta/js/input-helper.js?v=1.19.1-beta';
+import { toInt, thousandSeperator, getStrAmount } from '/warrobots-calculator-beta/js/data-helper.js?v=1.19.3-beta';
+import { handleTotalSummaryElement, shareLink, importInputsFromUrl } from '/warrobots-calculator-beta/js/input-helper.js?v=1.19.3-beta';
 
 function getFormData() {
     const formData = { initialLevel: 0, targetLevel: 0, citadelLevel: 0, totalThorium: 0, inputs: {} };
@@ -268,7 +268,7 @@ function upgradeSection(name, level) {
     syncData();
 }
 
-function handleMainClick(e) {
+async function handleMainClick(e) {
     if (e.target.matches('#buttonResetModifiers')) {
         resetModifiers();
     }
@@ -280,6 +280,9 @@ function handleMainClick(e) {
     }
     else if (e.target.matches('.btn-upgrade')) {
         upgradeSection(e.target.dataset.type, e.target.dataset.level);
+    }
+    else if (e.target.matches('#shareLink')) {
+        await shareLink(e.target);
     }
 }
 
@@ -319,13 +322,15 @@ function handlePopover() {
     const popoverList = [...popoverTriggerList].map(popoverTriggerEl => new bootstrap.Popover(popoverTriggerEl));
 }
 
-function init() {
+async function init() {
     loadMetaData();
-    inputValidation();
-    initContainers();
-    setListeners();
-    handlePopover();
-    syncData();
+    await importInputsFromUrl(function () {
+        inputValidation();
+        initContainers();
+        setListeners();
+        handlePopover();
+        syncData();
+    });
 }
 
 const SECTION_TYPES = [
