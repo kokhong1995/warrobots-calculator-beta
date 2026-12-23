@@ -1,7 +1,7 @@
 const DS_ROBOT_EXPERIENCE_BOOST_COSTS = [
     {
-        fromLevel: 1,
-        toLevel: 9,
+        fromLevel: 2,
+        toLevel: 10,
         xp: 65,
         upgradeCost: {
             discountable: true,
@@ -10,8 +10,8 @@ const DS_ROBOT_EXPERIENCE_BOOST_COSTS = [
         }
     },
     {
-        fromLevel: 10,
-        toLevel: 20,
+        fromLevel: 11,
+        toLevel: 21,
         xp: 110,
         upgradeCost: {
             discountable: true,
@@ -20,8 +20,8 @@ const DS_ROBOT_EXPERIENCE_BOOST_COSTS = [
         }
     },
     {
-        fromLevel: 21,
-        toLevel: 30,
+        fromLevel: 22,
+        toLevel: 31,
         xp: 180,
         upgradeCost: {
             discountable: true,
@@ -30,8 +30,8 @@ const DS_ROBOT_EXPERIENCE_BOOST_COSTS = [
         }
     },
     {
-        fromLevel: 31,
-        toLevel: 40,
+        fromLevel: 32,
+        toLevel: 41,
         xp: 300,
         upgradeCost: {
             discountable: true,
@@ -40,8 +40,8 @@ const DS_ROBOT_EXPERIENCE_BOOST_COSTS = [
         }
     },
     {
-        fromLevel: 41,
-        toLevel: 50,
+        fromLevel: 42,
+        toLevel: 51,
         xp: 470,
         upgradeCost: {
             discountable: true,
@@ -50,8 +50,8 @@ const DS_ROBOT_EXPERIENCE_BOOST_COSTS = [
         }
     },
     {
-        fromLevel: 51,
-        toLevel: 60,
+        fromLevel: 52,
+        toLevel: 61,
         xp: 700,
         upgradeCost: {
             discountable: true,
@@ -60,7 +60,7 @@ const DS_ROBOT_EXPERIENCE_BOOST_COSTS = [
         }
     },
     {
-        fromLevel: 61,
+        fromLevel: 62,
         toLevel: 70,
         xp: 1000,
         upgradeCost: {
