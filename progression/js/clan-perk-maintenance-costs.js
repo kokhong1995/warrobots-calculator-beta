@@ -1,6 +1,6 @@
-import { toInt, thousandSeperator, getStrAmount } from '/warrobots-calculator-beta/js/data-helper.js?v=1.19.5-beta';
-import { resetInputs, resetCheckboxes, handleTotalSummaryElement, shareLink, importInputsFromUrl } from '/warrobots-calculator-beta/js/input-helper.js?v=1.19.5-beta';
-import { getSurchargesByMemberCount, applySurchargePercentage } from '/warrobots-calculator-beta/js/modifier-helper.js?v=1.19.5-beta';
+import { toInt, thousandSeperator, getStrAmount } from '/warrobots-calculator-beta/js/data-helper.js?v=1.19.6-beta';
+import { resetInputs, resetCheckboxes, handleTotalSummaryElement, shareLink, importInputsFromUrl } from '/warrobots-calculator-beta/js/input-helper.js?v=1.19.6-beta';
+import { getSurchargesByMemberCount, applySurchargePercentage } from '/warrobots-calculator-beta/js/modifier-helper.js?v=1.19.6-beta';
 
 function syncData() {
     const inputClanMemberCount = document.getElementById('inputClanMemberCount');

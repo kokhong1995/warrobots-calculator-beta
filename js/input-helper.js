@@ -1,4 +1,4 @@
-import { toInt, toFloat, getStrAmount, getStrDuration, thousandSeperator } from './data-helper.js?v=1.19.5-beta';
+import { toInt, toFloat, getStrAmount, getStrDuration, thousandSeperator } from './data-helper.js?v=1.19.6-beta';
 
 const resetInputs = (selectors, value = '', callback) => {
     let i, j;

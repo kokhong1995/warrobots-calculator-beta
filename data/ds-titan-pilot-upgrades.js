@@ -1,7 +1,7 @@
 const DS_TITAN_EXPERIENCE_BOOST_COSTS = [
     {
-        fromLevel: 1,
-        toLevel: 9,
+        fromLevel: 2,
+        toLevel: 10,
         xp: 35,
         upgradeCost: {
             discountable: true,
@@ -10,8 +10,8 @@ const DS_TITAN_EXPERIENCE_BOOST_COSTS = [
         }
     },
     {
-        fromLevel: 10,
-        toLevel: 19,
+        fromLevel: 11,
+        toLevel: 20,
         xp: 40,
         upgradeCost: {
             discountable: true,
@@ -20,8 +20,8 @@ const DS_TITAN_EXPERIENCE_BOOST_COSTS = [
         }
     },
     {
-        fromLevel: 20,
-        toLevel: 29,
+        fromLevel: 21,
+        toLevel: 30,
         xp: 60,
         upgradeCost: {
             discountable: true,
@@ -30,8 +30,8 @@ const DS_TITAN_EXPERIENCE_BOOST_COSTS = [
         }
     },
     {
-        fromLevel: 30,
-        toLevel: 39,
+        fromLevel: 31,
+        toLevel: 40,
         xp: 105,
         upgradeCost: {
             discountable: true,
@@ -40,8 +40,8 @@ const DS_TITAN_EXPERIENCE_BOOST_COSTS = [
         }
     },
     {
-        fromLevel: 40,
-        toLevel: 49,
+        fromLevel: 41,
+        toLevel: 50,
         xp: 185,
         upgradeCost: {
             discountable: true,
@@ -50,8 +50,8 @@ const DS_TITAN_EXPERIENCE_BOOST_COSTS = [
         }
     },
     {
-        fromLevel: 50,
-        toLevel: 59,
+        fromLevel: 51,
+        toLevel: 60,
         xp: 310,
         upgradeCost: {
             discountable: true,
@@ -60,8 +60,8 @@ const DS_TITAN_EXPERIENCE_BOOST_COSTS = [
         }
     },
     {
-        fromLevel: 60,
-        toLevel: 69,
+        fromLevel: 61,
+        toLevel: 70,
         xp: 490,
         upgradeCost: {
             discountable: true,
@@ -70,8 +70,8 @@ const DS_TITAN_EXPERIENCE_BOOST_COSTS = [
         }
     },
     {
-        fromLevel: 70,
-        toLevel: 79,
+        fromLevel: 71,
+        toLevel: 80,
         xp: 735,
         upgradeCost: {
             discountable: true,
@@ -80,8 +80,8 @@ const DS_TITAN_EXPERIENCE_BOOST_COSTS = [
         }
     },
     {
-        fromLevel: 80,
-        toLevel: 89,
+        fromLevel: 81,
+        toLevel: 90,
         xp: 1055,
         upgradeCost: {
             discountable: true,
@@ -90,7 +90,7 @@ const DS_TITAN_EXPERIENCE_BOOST_COSTS = [
         }
     },
     {
-        fromLevel: 90,
+        fromLevel: 91,
         toLevel: 100,
         xp: 1460,
         upgradeCost: {
